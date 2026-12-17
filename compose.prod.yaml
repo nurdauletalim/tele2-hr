@@ -1,6 +1,6 @@
 # Server overrides: used together with compose.yaml via COMPOSE_FILE in the server's .env.
-# Site is public on port 80 (http://SERVER_IP). The staff cabinet (8081) and Mailpit (8025)
-# stay on 127.0.0.1 and are reached through an SSH tunnel.
+# Site is public on port 80 (http://SERVER_IP), staff cabinet on port 8081 (http://SERVER_IP:8081/desk).
+# Mailpit (8025) stays on 127.0.0.1 and is reached through an SSH tunnel.
 services:
   db:
     restart: unless-stopped
@@ -20,6 +20,7 @@ services:
       SITE_URL: http://${SERVER_IP:?set SERVER_IP in .env}
       TELE2_SITE_URL: http://${SERVER_IP:?set SERVER_IP in .env}
       TELE2HR_SIGNINGSECRET: ${SIGNING_SECRET:?set SIGNING_SECRET in .env}
+      STAFF_URL: http://${SERVER_IP:?set SERVER_IP in .env}:8081
   scheduler:
     environment:
       JDBC_URL: jdbc:postgresql://db:5432/jobs
@@ -28,6 +29,7 @@ services:
       SITE_URL: http://${SERVER_IP:?set SERVER_IP in .env}
       TELE2_SITE_URL: http://${SERVER_IP:?set SERVER_IP in .env}
       TELE2HR_SIGNINGSECRET: ${SIGNING_SECRET:?set SIGNING_SECRET in .env}
+      STAFF_URL: http://${SERVER_IP:?set SERVER_IP in .env}:8081
   web:
     restart: unless-stopped
     environment:
@@ -38,4 +40,4 @@ services:
     volumes: ["./infra/nginx.prod.conf:/etc/nginx/nginx.conf:ro"]
     ports: !override
       - "80:8080"
-      - "127.0.0.1:8081:8081"
+      - "8081:8081"

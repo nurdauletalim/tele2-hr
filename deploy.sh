@@ -38,5 +38,5 @@ docker compose up --wait --wait-timeout 120 --no-deps --force-recreate -d gatewa
 docker compose ps"
 
 printf '\nSite:     http://%s\n' "$ip"
-printf 'Cabinet:  ssh -N -L 8081:127.0.0.1:8081 -L 8025:127.0.0.1:8025 root@%s\n' "$ip"
-printf '          then open http://127.0.0.1:8081/desk (mail: http://127.0.0.1:8025)\n'
+printf 'Cabinet:  http://%s:8081/desk\n' "$ip"
+printf 'Mail:     ssh -N -L 8025:127.0.0.1:8025 root@%s, then http://127.0.0.1:8025\n' "$ip"
