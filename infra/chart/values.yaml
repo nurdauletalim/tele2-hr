@@ -1,0 +1,8 @@
+images:
+  api: space-api:v8
+  web: space-web:v8
+  gateway: nginx:1.28-alpine
+secret:
+  web: space-web-env
+  api: space-api-env
+schedule: "0 1 * * *"

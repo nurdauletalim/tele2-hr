@@ -1,0 +1,35 @@
+{
+  "name": "tele2-space-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev --hostname 0.0.0.0",
+    "build": "payload generate:importmap && next build",
+    "start": "node --require ./monitor.cjs node_modules/next/dist/bin/next start --hostname 0.0.0.0",
+    "check": "tsc --noEmit",
+    "seed": "payload run src/seed.ts"
+  },
+  "dependencies": {
+    "next": "~15.4.11",
+    "react": "^19.2.5",
+    "react-dom": "^19.2.5",
+    "payload": "3.96.0",
+    "@payloadcms/next": "3.96.0",
+    "@payloadcms/ui": "3.96.0",
+    "@payloadcms/db-postgres": "3.96.0",
+    "@payloadcms/storage-s3": "3.96.0",
+    "@payloadcms/translations": "3.96.0",
+    "graphql": "^16.11.0",
+    "sharp": "^0.34.3",
+    "@sentry/node": "^10.0.0",
+    "@opentelemetry/auto-instrumentations-node": "^0.67.0",
+    "@opentelemetry/api": "^1.9.0",
+    "sass": "^1.86.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "typescript": "~5.9.3"
+  }
+}

@@ -1,0 +1,14 @@
+.page{min-height:100dvh;display:grid;place-items:center;padding:20px;background:#f4f6fa;color:#0d0c0c}
+.card{background:white;display:grid;gap:20px;padding:clamp(22px,4vw,38px);width:min(100%,442px);border-radius:26px;border:1px solid #dfe5ed;box-shadow:0 12px 40px #001f5f08}
+.card strong{display:flex;align-items:center;gap:10px;font-size:16px}
+.card strong::before{content:'';height:14px;width:14px;border-radius:50%;background:#05a5ff}
+.card h1{font:700 clamp(26px,5vw,36px)/1.15 var(--heading);letter-spacing:-.03em;margin:0 0 6px}
+.card label{display:grid;gap:8px;font-weight:600;font-size:14px}
+.card input,.card button{padding:14px 16px;border:0;border-radius:14px;background:#f4f6fa;color:#0d0c0c;width:100%;font:400 16px/1.35 var(--text)}
+.card button{background:#05a5ff;font-weight:700;cursor:pointer}
+.card button:disabled{opacity:.65}
+.card p{color:#ab152a;font-size:14px}
+:global(html[data-theme=dark]) .page{background:#111;color:white}
+:global(html[data-theme=dark]) .card{background:#1f1f1f;border-color:#353535}
+:global(html[data-theme=dark]) .card input{background:#323232;color:white}
+:global(html[data-theme=dark]) .card p{color:#ff9da8}

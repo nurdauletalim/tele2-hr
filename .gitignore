@@ -1,0 +1,16 @@
+.secrets/
+*.docx
+*.log
+.env*
+node_modules/
+.next/
+target/
+.local-bootstrap/
+*.tsbuildinfo
+.DS_Store
+
+.local-data/
+.idea/
+.gradle/
+/back/build/
+compose.override.yaml

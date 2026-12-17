@@ -1,0 +1,34 @@
+stages: [test, build]
+ui:
+  stage: test
+  image: node:24-bookworm-slim
+  script:
+    - node tools/previews.mjs
+    - node tools/review.mjs
+    - node tests/demo.mjs
+    - node tests/publication.mjs
+    - node tests/preview-api.mjs
+    - node tests/theme.mjs
+    - node tests/contract.mjs
+    - node tests/wiring.mjs
+    - node tests/company.mjs
+service:
+  stage: test
+  image: maven:3.9.11-eclipse-temurin-21
+  script:
+    - cd service
+    - mvn -B package
+chart:
+  stage: test
+  image:
+    name: alpine/helm:3.17.3
+    entrypoint: [""]
+  script:
+    - helm lint infra/chart
+    - helm template space infra/chart > /dev/null
+images:
+  stage: build
+  image: docker:28-cli
+  tags: [docker]
+  script:
+    - sh start.sh check

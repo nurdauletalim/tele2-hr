@@ -1,0 +1,382 @@
+[
+  {
+    "id": 56112,
+    "name": "Продуктовый аналитик",
+    "employer_id": 122339,
+    "status": "open",
+    "city": {
+      "name": "Алматы"
+    },
+    "category": {
+      "id": 101
+    },
+    "experience": "от 1 года до 3 лет",
+    "employment": "full",
+    "format": "hybrid",
+    "description": "Искать точки роста в мобильном приложении, строить воронки и оценивать эффект экспериментов.",
+    "requirements": "SQL, A/B-тесты, Python, Power BI",
+    "conditions": "Опыт от 1 года до 3 лет. Полный день.",
+    "published_at": "2026-12-14T00:00:00.000Z",
+    "url": "https://tele2.sobes.kz/vacancy/56112"
+  },
+  {
+    "id": 55618,
+    "name": "Старший инженер эксплуатации БС (г. Астана)",
+    "employer_id": 122339,
+    "status": "open",
+    "city": {
+      "name": "Астана"
+    },
+    "category": {
+      "id": 202
+    },
+    "experience": "от 1 года до 3 лет",
+    "employment": "full",
+    "format": "office",
+    "description": "Проверять работу базовых станций, искать причины сбоев и восстанавливать связь вместе с выездными бригадами.",
+    "requirements": "LTE, 5G, Мониторинг, Базовые станции",
+    "conditions": "Опыт от 1 года до 3 лет. Полный день.",
+    "published_at": "2026-12-13T00:00:00.000Z",
+    "url": "https://tele2.sobes.kz/vacancy/55618"
+  },
+  {
+    "id": 56116,
+    "name": "Бизнес-аналитик",
+    "employer_id": 122339,
+    "status": "open",
+    "city": {
+      "name": "Алматы"
+    },
+    "category": {
+      "id": 303
+    },
+    "experience": "от 3 лет до 6 лет",
+    "employment": "full",
+    "format": "office",
+    "description": "Описывать бизнес-процессы и согласовывать требования к продуктам с командами.",
+    "requirements": "BPMN, SQL, Jira, Сбор требований",
+    "conditions": "Опыт от 3 лет до 6 лет. Полный день.",
+    "published_at": "2026-12-12T00:00:00.000Z",
+    "url": "https://tele2.sobes.kz/vacancy/56116"
+  },
+  {
+    "id": 55266,
+    "name": "Менеджер мониторинга и контроля качества обслуживания",
+    "employer_id": 122339,
+    "status": "open",
+    "city": {
+      "name": "Алматы"
+    },
+    "category": {
+      "id": 404
+    },
+    "experience": "от 1 года до 3 лет",
+    "employment": "full",
+    "format": "office",
+    "description": "Разбирать обращения клиентов, анализировать качество консультаций и предлагать команде изменения в обслуживании.",
+    "requirements": "CRM, Клиентский сервис, Контроль качества, Excel",
+    "conditions": "Опыт от 1 года до 3 лет. Полный день.",
+    "published_at": "2026-12-11T00:00:00.000Z",
+    "url": "https://tele2.sobes.kz/vacancy/55266"
+  },
+  {
+    "id": 56045,
+    "name": "Middle Data Engineer (product)",
+    "employer_id": 122339,
+    "status": "open",
+    "city": {
+      "name": "Алматы"
+    },
+    "category": {
+      "id": 101
+    },
+    "experience": "от 1 года до 3 лет",
+    "employment": "full",
+    "format": "remote",
+    "description": "Собирать данные из нескольких источников и проверять качество продуктовых витрин.",
+    "requirements": "Python, SQL, Airflow, Spark",
+    "conditions": "Опыт от 1 года до 3 лет. Полный день.",
+    "published_at": "2026-12-10T00:00:00.000Z",
+    "url": "https://tele2.sobes.kz/vacancy/56045"
+  },
+  {
+    "id": 56000,
+    "name": "Team Lead Design",
+    "employer_id": 122339,
+    "status": "open",
+    "city": {
+      "name": "Алматы"
+    },
+    "category": {
+      "id": 101
+    },
+    "experience": "более 6 лет",
+    "employment": "full",
+    "format": "hybrid",
+    "description": "Развивать команду дизайнеров и согласовывать интерфейсы цифровых сервисов.",
+    "requirements": "Figma, UX, Управление командой, Дизайн-системы",
+    "conditions": "Опыт более 6 лет. Полный день.",
+    "published_at": "2026-12-09T00:00:00.000Z",
+    "url": "https://tele2.sobes.kz/vacancy/56000"
+  },
+  {
+    "id": 55993,
+    "name": "Middle Golang developer",
+    "employer_id": 122339,
+    "status": "open",
+    "city": {
+      "name": "Алматы"
+    },
+    "category": {
+      "id": 101
+    },
+    "experience": "от 3 лет до 6 лет",
+    "employment": "full",
+    "format": "office",
+    "description": "Разрабатывать серверные сервисы, писать тесты и поддерживать интеграции.",
+    "requirements": "Go, PostgreSQL, Docker, Kafka",
+    "conditions": "Опыт от 3 лет до 6 лет. Полный день.",
+    "published_at": "2026-12-08T00:00:00.000Z",
+    "url": "https://tele2.sobes.kz/vacancy/55993"
+  },
+  {
+    "id": 56171,
+    "name": "Senior Data Scientist",
+    "employer_id": 122339,
+    "status": "open",
+    "city": {
+      "name": "Алматы"
+    },
+    "category": {
+      "id": 101
+    },
+    "experience": "от 3 лет до 6 лет",
+    "employment": "full",
+    "format": "office",
+    "description": "Строить прогнозные модели, оценивать их точность и внедрять их вместе с инженерами.",
+    "requirements": "Python, Машинное обучение, SQL, Статистика",
+    "conditions": "Опыт от 3 лет до 6 лет. Полный день.",
+    "published_at": "2026-12-07T00:00:00.000Z",
+    "url": "https://tele2.sobes.kz/vacancy/56171"
+  },
+  {
+    "id": 56028,
+    "name": "Аналитик по цифровым каналам",
+    "employer_id": 122339,
+    "status": "open",
+    "city": {
+      "name": "Алматы"
+    },
+    "category": {
+      "id": 303
+    },
+    "experience": "от 1 года до 3 лет",
+    "employment": "full",
+    "format": "office",
+    "description": "Оценивать эффективность каналов привлечения и готовить отчёты для маркетинга.",
+    "requirements": "SQL, Веб-аналитика, Excel, Power BI",
+    "conditions": "Опыт от 1 года до 3 лет. Полный день.",
+    "published_at": "2026-12-06T00:00:00.000Z",
+    "url": "https://tele2.sobes.kz/vacancy/56028"
+  },
+  {
+    "id": 55881,
+    "name": "Старший инженер (NOC)",
+    "employer_id": 122339,
+    "status": "open",
+    "city": {
+      "name": "Алматы"
+    },
+    "category": {
+      "id": 202
+    },
+    "experience": "от 1 года до 3 лет",
+    "employment": "full",
+    "format": "remote",
+    "description": "Следить за доступностью сети и координировать работу инженеров при сбоях.",
+    "requirements": "Linux, Zabbix, Мониторинг, TCP/IP",
+    "conditions": "Опыт от 1 года до 3 лет. Полный день.",
+    "published_at": "2026-12-05T00:00:00.000Z",
+    "url": "https://tele2.sobes.kz/vacancy/55881"
+  },
+  {
+    "id": 55263,
+    "name": "Начальник отдела прогнозирования и телефонных продаж",
+    "employer_id": 122339,
+    "status": "open",
+    "city": {
+      "name": "Алматы"
+    },
+    "category": {
+      "id": 404
+    },
+    "experience": "от 3 лет до 6 лет",
+    "employment": "full",
+    "format": "hybrid",
+    "description": "Планировать объём звонков, разбирать результаты продаж и обучать руководителей групп.",
+    "requirements": "Продажи, CRM, Прогнозирование, Управление командой",
+    "conditions": "Опыт от 3 лет до 6 лет. Полный день.",
+    "published_at": "2026-12-04T00:00:00.000Z",
+    "url": "https://tele2.sobes.kz/vacancy/55263"
+  },
+  {
+    "id": 55262,
+    "name": "Старший менеджер по развитию абонентской базы",
+    "employer_id": 122339,
+    "status": "open",
+    "city": {
+      "name": "Алматы"
+    },
+    "category": {
+      "id": 303
+    },
+    "experience": "от 3 лет до 6 лет",
+    "employment": "full",
+    "format": "office",
+    "description": "Изучать поведение абонентов и проверять, как персональные предложения влияют на удержание.",
+    "requirements": "CVM, SQL, Сегментация, Маркетинг",
+    "conditions": "Опыт от 3 лет до 6 лет. Полный день.",
+    "published_at": "2026-12-03T00:00:00.000Z",
+    "url": "https://tele2.sobes.kz/vacancy/55262"
+  },
+  {
+    "id": 55479,
+    "name": "Инженер по обслуживанию базовых станций (г. Костанай)",
+    "employer_id": 122339,
+    "status": "open",
+    "city": {
+      "name": "Костанай"
+    },
+    "category": {
+      "id": 202
+    },
+    "experience": "от 1 года до 3 лет",
+    "employment": "full",
+    "format": "office",
+    "description": "Проводить диагностику и плановое обслуживание оборудования на объектах связи.",
+    "requirements": "LTE, Базовые станции, Мониторинг",
+    "conditions": "Опыт от 1 года до 3 лет. Полный день.",
+    "published_at": "2026-12-02T00:00:00.000Z",
+    "url": "https://tele2.sobes.kz/vacancy/55479"
+  },
+  {
+    "id": 55261,
+    "name": "Начальник справочно-информационного отдела",
+    "employer_id": 122339,
+    "status": "open",
+    "city": {
+      "name": "Алматы"
+    },
+    "category": {
+      "id": 404
+    },
+    "experience": "более 6 лет",
+    "employment": "part",
+    "format": "office",
+    "description": "Организовать работу справочной службы, разбирать сложные ситуации и помогать команде улучшать ответы.",
+    "requirements": "Клиентский сервис, Управление командой, Обучение персонала",
+    "conditions": "Опыт более 6 лет. Полный день.",
+    "published_at": "2026-12-01T00:00:00.000Z",
+    "url": "https://tele2.sobes.kz/vacancy/55261"
+  },
+  {
+    "id": 55338,
+    "name": "Эксперт по развитию проектов",
+    "employer_id": 122339,
+    "status": "open",
+    "city": {
+      "name": "Алматы"
+    },
+    "category": {
+      "id": 303
+    },
+    "experience": "от 1 года до 3 лет",
+    "employment": "full",
+    "format": "remote",
+    "description": "Планировать этапы проектов, оценивать риски и согласовывать ресурсы с командами.",
+    "requirements": "Управление проектами, Переговоры, Excel",
+    "conditions": "Опыт от 1 года до 3 лет. Полный день.",
+    "published_at": "2026-11-30T00:00:00.000Z",
+    "url": "https://tele2.sobes.kz/vacancy/55338"
+  },
+  {
+    "id": 55672,
+    "name": "Ведущий инженер по строительству транспортной сети",
+    "employer_id": 122339,
+    "status": "open",
+    "city": {
+      "name": "Алматы"
+    },
+    "category": {
+      "id": 202
+    },
+    "experience": "от 1 года до 3 лет",
+    "employment": "full",
+    "format": "hybrid",
+    "description": "Планировать прокладку линий связи и контролировать качество работ подрядчиков.",
+    "requirements": "ВОЛС, Проектирование, Управление проектами",
+    "conditions": "Опыт от 1 года до 3 лет. Полный день.",
+    "published_at": "2026-11-29T00:00:00.000Z",
+    "url": "https://tele2.sobes.kz/vacancy/55672"
+  },
+  {
+    "id": 91,
+    "name": "Продуктовый аналитик",
+    "employer_id": 122339,
+    "status": "closed",
+    "city": {
+      "name": "Алматы"
+    },
+    "category": {
+      "id": 101
+    },
+    "experience": "от 1 года до 3 лет",
+    "employment": "full",
+    "format": "hybrid",
+    "description": "Искать точки роста в мобильном приложении, строить воронки и оценивать эффект экспериментов.",
+    "requirements": "SQL, A/B-тесты, Python, Power BI",
+    "conditions": "Опыт от 1 года до 3 лет. Полный день.",
+    "published_at": "2026-12-14T00:00:00.000Z",
+    "url": "https://tele2.sobes.kz/vacancy/56112"
+  },
+  {
+    "id": 92,
+    "name": "Продуктовый аналитик",
+    "employer_id": 122339,
+    "status": "archived",
+    "city": {
+      "name": "Алматы"
+    },
+    "category": {
+      "id": 101
+    },
+    "experience": "от 1 года до 3 лет",
+    "employment": "full",
+    "format": "hybrid",
+    "description": "Искать точки роста в мобильном приложении, строить воронки и оценивать эффект экспериментов.",
+    "requirements": "SQL, A/B-тесты, Python, Power BI",
+    "conditions": "Опыт от 1 года до 3 лет. Полный день.",
+    "published_at": "2026-12-14T00:00:00.000Z",
+    "url": "https://tele2.sobes.kz/vacancy/56112"
+  },
+  {
+    "id": 93,
+    "name": "Продуктовый аналитик",
+    "employer_id": 122339,
+    "status": "draft",
+    "city": {
+      "name": "Алматы"
+    },
+    "category": {
+      "id": 101
+    },
+    "experience": "от 1 года до 3 лет",
+    "employment": "full",
+    "format": "hybrid",
+    "description": "Искать точки роста в мобильном приложении, строить воронки и оценивать эффект экспериментов.",
+    "requirements": "SQL, A/B-тесты, Python, Power BI",
+    "conditions": "Опыт от 1 года до 3 лет. Полный день.",
+    "published_at": "2026-12-14T00:00:00.000Z",
+    "url": "https://tele2.sobes.kz/vacancy/56112"
+  }
+]

@@ -1,0 +1,37 @@
+spring:
+  datasource:
+    url: ${JDBC_URL:jdbc:postgresql://localhost:5432/jobs}
+    username: ${DB_USER:postgres}
+    password: ${DB_PASSWORD:postgres}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
+  mail:
+    host: ${MAIL_HOST:mail}
+    port: ${MAIL_PORT_INTERNAL:1025}
+    properties:
+      mail:
+        smtp:
+          connectiontimeout: 4000
+          timeout: 7000
+          writetimeout: 7000
+  jackson:
+    deserialization:
+      fail-on-trailing-tokens: true
+    serialization:
+      write-dates-as-timestamps: false
+
+server:
+  error:
+    include-message: never
+  tomcat:
+    connection-timeout: 6s
+
+tele2-hr:
+  site-url: ${TELE2_SITE_URL:http://localhost:8080}
+  signing-secret: "aa-bbb-aaabbbb-aasdsad-12314-11233-aa-bbbzzx-244-@asdfghs-3345"

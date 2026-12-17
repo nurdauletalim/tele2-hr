@@ -1,0 +1,169 @@
+{
+  "users": [
+    {
+      "id": 1,
+      "email": "admin@space.test",
+      "roles": [
+        "super-admin"
+      ]
+    },
+    {
+      "id": 2,
+      "email": "dana@space.test",
+      "roles": [
+        "recruiter",
+        "editor"
+      ]
+    },
+    {
+      "id": 3,
+      "email": "art@space.test",
+      "roles": [
+        "editor"
+      ]
+    },
+    {
+      "id": 4,
+      "email": "hr@space.test",
+      "roles": [
+        "recruiter"
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "id": 1,
+      "job": "56112",
+      "title": "Продуктовый аналитик",
+      "email": "analytics@example.org",
+      "cv": "Пишу запросы на SQL для анализа оттока. Проводил A/B-тесты тарифов. Собираю воронки в Power BI. Планирую изучить Python.",
+      "stage": "new",
+      "at": "2026-12-14T09:26:00Z"
+    },
+    {
+      "id": 2,
+      "job": "56045",
+      "title": "Middle Data Engineer (product)",
+      "email": "data@example.org",
+      "cv": "Разрабатывал пайплайны на Python. Использую PostgreSQL для витрин. Внедрил Airflow в проекте. Нет опыта со Spark.",
+      "stage": "new",
+      "at": "2026-12-14T08:26:00Z"
+    },
+    {
+      "id": 3,
+      "job": "56112",
+      "title": "Продуктовый аналитик",
+      "email": "service@example.org",
+      "cv": "Вёл обращения в CRM. Контроль качества консультаций в контакт-центре. Использую Excel для отчётов. Изучаю SQL.",
+      "stage": "interview",
+      "at": "2026-12-14T07:26:00Z"
+    },
+    {
+      "id": 4,
+      "job": "56112",
+      "title": "Продуктовый аналитик",
+      "email": "candidate@example.org",
+      "cv": "",
+      "stage": "short",
+      "at": "2026-12-14T06:26:00Z"
+    }
+  ],
+  "analysis": {
+    "1": [
+      {
+        "skill": "SQL",
+        "state": "example",
+        "quote": "Пишу запросы на SQL для анализа оттока",
+        "question": "Какой результат вы получили с помощью SQL и как его измеряли?"
+      },
+      {
+        "skill": "A/B-тесты",
+        "state": "example",
+        "quote": "Проводил A/B-тесты тарифов",
+        "question": "Какой результат вы получили с помощью A/B-тесты и как его измеряли?"
+      },
+      {
+        "skill": "Python",
+        "state": "clarify",
+        "quote": "Планирую изучить Python.",
+        "question": "В каких задачах вам приходилось применять Python?"
+      },
+      {
+        "skill": "Power BI",
+        "state": "example",
+        "quote": "Собираю воронки в Power BI",
+        "question": "Какой результат вы получили с помощью Power BI и как его измеряли?"
+      }
+    ],
+    "2": [
+      {
+        "skill": "Python",
+        "state": "example",
+        "quote": "Разрабатывал пайплайны на Python",
+        "question": "Какой результат вы получили с помощью Python и как его измеряли?"
+      },
+      {
+        "skill": "SQL",
+        "state": "example",
+        "quote": "Использую PostgreSQL для витрин",
+        "question": "Какой результат вы получили с помощью SQL и как его измеряли?"
+      },
+      {
+        "skill": "Airflow",
+        "state": "example",
+        "quote": "Внедрил Airflow в проекте",
+        "question": "Какой результат вы получили с помощью Airflow и как его измеряли?"
+      },
+      {
+        "skill": "Spark",
+        "state": "clarify",
+        "quote": "Нет опыта со Spark.",
+        "question": "В каких задачах вам приходилось применять Spark?"
+      }
+    ],
+    "3": [
+      {
+        "skill": "SQL",
+        "state": "clarify",
+        "quote": "Изучаю SQL.",
+        "question": "В каких задачах вам приходилось применять SQL?"
+      },
+      {
+        "skill": "A/B-тесты",
+        "state": "missing",
+        "quote": "",
+        "question": "В каких задачах вам приходилось применять A/B-тесты?"
+      },
+      {
+        "skill": "Python",
+        "state": "missing",
+        "quote": "",
+        "question": "В каких задачах вам приходилось применять Python?"
+      },
+      {
+        "skill": "Power BI",
+        "state": "missing",
+        "quote": "",
+        "question": "В каких задачах вам приходилось применять Power BI?"
+      }
+    ]
+  },
+  "stats": {
+    "active": 12,
+    "pending": 1,
+    "sent": 16,
+    "events": {
+      "visit": 228,
+      "apply_click": 18,
+      "job_view": 85
+    },
+    "log": [
+      {
+        "at": "2026-12-14T08:34:00Z",
+        "actor": 1,
+        "action": "Обновление вакансий",
+        "item": "Sobes"
+      }
+    ]
+  }
+}

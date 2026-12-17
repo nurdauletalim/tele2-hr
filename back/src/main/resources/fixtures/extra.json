@@ -1,0 +1,20 @@
+{
+  "id": 990001,
+  "name": "Аналитик данных · Growth",
+  "employer_id": 122339,
+  "status": "open",
+  "city": {
+    "name": "Алматы"
+  },
+  "category": {
+    "id": 101
+  },
+  "experience": "от 1 года до 3 лет",
+  "employment": "full",
+  "format": "hybrid",
+  "description": "Разбирать причины оттока и проверять гипотезы роста по данным приложения.",
+  "requirements": "SQL, A/B-тесты, Python, Power BI",
+  "conditions": "Опыт от 1 года до 3 лет. Полный день.",
+  "published_at": "2026-12-15T09:00:00Z",
+  "url": ""
+}

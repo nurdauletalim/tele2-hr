@@ -1,0 +1,1465 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Tele2 Space V8 · Next.js ↔ Java",
+    "version": "8.0.0",
+    "description": "Внутренний контракт интерфейса V7. Внешний контракт Sobes сверяется отдельно. POST с JSON требует Content-Type application/json без charset. Для защищённых запросов Java сверяет cookie с Payload GET /api/users/me. Ответы 401 при отсутствии авторизации, 403 при неверной роли или Origin, 503 при недоступности."
+  },
+  "paths": {
+    "/healthz": {
+      "get": {
+        "summary": "Проверка Java и соединения с БД",
+        "operationId": "get_healthz",
+        "servers": [
+          {
+            "url": "http://api:8080"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Успешно"
+          },
+          "default": {
+            "description": "Ошибка сервиса. На уровне nginx возможен ответ без JSON.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/open/catalog": {
+      "get": {
+        "summary": "Открытые вакансии",
+        "operationId": "get_open_catalog",
+        "servers": [
+          {
+            "url": "http://localhost:8080"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Успешно",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Catalog"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Ошибка сервиса. На уровне nginx возможен ответ без JSON.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "description": "Next.js и браузер используют один формат. Доступно также через кабинет. Карточка ищется в jobs по строковому id."
+      }
+    },
+    "/open/event": {
+      "post": {
+        "summary": "Событие аналитики",
+        "operationId": "post_open_event",
+        "servers": [
+          {
+            "url": "http://localhost:8080"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Успешно",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ok"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Ошибка сервиса. На уровне nginx возможен ответ без JSON.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "event": {
+                    "type": "string",
+                    "enum": [
+                      "visit",
+                      "job_view",
+                      "apply_click",
+                      "subscribe",
+                      "article_view",
+                      "match",
+                      "share",
+                      "lang_change",
+                      "apply_success"
+                    ]
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "event"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/open/match": {
+      "post": {
+        "summary": "До пяти ID вакансий по навыкам",
+        "operationId": "post_open_match",
+        "servers": [
+          {
+            "url": "http://localhost:8080"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Успешно",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[1-9][0-9]*$",
+                    "example": "56112"
+                  },
+                  "maxItems": 5
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Ошибка сервиса. На уровне nginx возможен ответ без JSON.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "skills": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "maxItems": 40
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "skills"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/open/subscribe": {
+      "post": {
+        "summary": "Подписка на подборку",
+        "operationId": "post_open_subscribe",
+        "servers": [
+          {
+            "url": "http://localhost:8080"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Успешно",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ok"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Ошибка сервиса. На уровне nginx возможен ответ без JSON.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "format": "email",
+                    "maxLength": 180
+                  },
+                  "consent": {
+                    "type": "boolean",
+                    "enum": [
+                      true
+                    ]
+                  },
+                  "filters": {
+                    "type": "object",
+                    "properties": {
+                      "q": {
+                        "type": "string"
+                      },
+                      "city": {
+                        "type": "string"
+                      },
+                      "dir": {
+                        "type": "string"
+                      },
+                      "cat": {
+                        "type": "string"
+                      },
+                      "type": {
+                        "type": "string"
+                      },
+                      "format": {
+                        "type": "string"
+                      },
+                      "exp": {
+                        "type": "string"
+                      }
+                    },
+                    "additionalProperties": false
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "email",
+                  "consent",
+                  "filters"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/open/confirm": {
+      "post": {
+        "summary": "Подтверждение подписки",
+        "operationId": "post_open_confirm",
+        "servers": [
+          {
+            "url": "http://localhost:8080"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Успешно",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ok"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Ошибка сервиса. На уровне nginx возможен ответ без JSON.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "token": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "token"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/open/unsubscribe": {
+      "post": {
+        "summary": "Отписка",
+        "operationId": "post_open_unsubscribe",
+        "servers": [
+          {
+            "url": "http://localhost:8080"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Успешно",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ok"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Ошибка сервиса. На уровне nginx возможен ответ без JSON.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "token": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "token"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/open/apply": {
+      "post": {
+        "summary": "Локальный учебный отклик",
+        "operationId": "post_open_apply",
+        "servers": [
+          {
+            "url": "http://localhost:8080"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Успешно",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ok"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Ошибка сервиса. На уровне nginx возможен ответ без JSON.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "closed или duplicate",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "name, phone, invalid или resume",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "description": "Только синтетические данные, без передачи в Sobes. Повтор определяется по вакансии и email.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "job": {
+                    "type": "string",
+                    "pattern": "^[1-9][0-9]*$",
+                    "example": "56112"
+                  },
+                  "fullName": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120
+                  },
+                  "email": {
+                    "type": "string",
+                    "format": "email",
+                    "maxLength": 180
+                  },
+                  "phone": {
+                    "type": "string",
+                    "maxLength": 24,
+                    "description": "7–15 цифр, допускаются пробелы, скобки, точка, дефис, + в начале"
+                  },
+                  "resume": {
+                    "type": "string",
+                    "format": "binary",
+                    "description": "Один PDF или DOCX до 5 МиБ"
+                  },
+                  "consent": {
+                    "type": "string",
+                    "enum": [
+                      "on"
+                    ]
+                  },
+                  "motivation": {
+                    "type": "string",
+                    "maxLength": 2000,
+                    "description": "Необязательное мотивационное письмо. Доступно только сотрудникам с правом просмотра откликов."
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "job",
+                  "fullName",
+                  "email",
+                  "phone",
+                  "resume",
+                  "consent"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "http://localhost:8080"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "/private/vacancies": {
+      "get": {
+        "summary": "Ручные вакансии и скрытые позиции Sobes",
+        "operationId": "get_private_vacancies",
+        "servers": [
+          {
+            "url": "http://127.0.0.1:8081"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Успешно",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PrivateJob"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Ошибка сервиса. На уровне nginx возможен ответ без JSON.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "payloadSession": []
+          }
+        ]
+      },
+      "post": {
+        "summary": "Создание или обновление ручной вакансии",
+        "operationId": "post_private_vacancies",
+        "servers": [
+          {
+            "url": "http://127.0.0.1:8081"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Успешно",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PrivateJob"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Ошибка сервиса. На уровне nginx возможен ответ без JSON.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "description": "При создании staff назначается по текущей сессии. Для импортированной позиции вернётся 409 source.",
+        "security": [
+          {
+            "payloadSession": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WriteJob"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "http://127.0.0.1:8081"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "/private/vacancy-status": {
+      "post": {
+        "summary": "Изменение видимости на сайте",
+        "operationId": "post_private_vacancy_status",
+        "servers": [
+          {
+            "url": "http://127.0.0.1:8081"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Успешно",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Ошибка сервиса. На уровне nginx возможен ответ без JSON.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "payloadSession": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[1-9][0-9]*$",
+                    "example": "56112"
+                  },
+                  "closed": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "closed"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "http://127.0.0.1:8081"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "/private/applications": {
+      "get": {
+        "summary": "Отклики для рекрутера",
+        "operationId": "get_private_applications",
+        "servers": [
+          {
+            "url": "http://127.0.0.1:8081"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Успешно",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Application"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Ошибка сервиса. На уровне nginx возможен ответ без JSON.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "payloadSession": []
+          }
+        ]
+      }
+    },
+    "/private/stage": {
+      "post": {
+        "summary": "Изменение этапа",
+        "operationId": "post_private_stage",
+        "servers": [
+          {
+            "url": "http://127.0.0.1:8081"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Успешно",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Ошибка сервиса. На уровне nginx возможен ответ без JSON.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "payloadSession": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "stage": {
+                    "type": "string",
+                    "enum": [
+                      "new",
+                      "short",
+                      "interview",
+                      "hold"
+                    ]
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "stage"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "http://127.0.0.1:8081"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "/private/resume": {
+      "get": {
+        "summary": "Скачивание файла отклика",
+        "operationId": "get_private_resume",
+        "servers": [
+          {
+            "url": "http://127.0.0.1:8081"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Успешно",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Ошибка сервиса. На уровне nginx возможен ответ без JSON.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "payloadSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "in": "query"
+          }
+        ]
+      }
+    },
+    "/private/review": {
+      "post": {
+        "summary": "Разбор одного учебного профиля",
+        "operationId": "post_private_review",
+        "servers": [
+          {
+            "url": "http://127.0.0.1:8081"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Успешно",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Finding"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Ошибка сервиса. На уровне nginx возможен ответ без JSON.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "description": "422 no_sample при отсутствии учебного текста. Пакетный разбор вызывает этот метод отдельно для каждого учебного профиля.",
+        "security": [
+          {
+            "payloadSession": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "id"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "http://127.0.0.1:8081"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "/private/sync": {
+      "post": {
+        "summary": "Запустить синхронизацию",
+        "operationId": "post_private_sync",
+        "servers": [
+          {
+            "url": "http://127.0.0.1:8081"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Успешно",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Catalog"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Ошибка сервиса. На уровне nginx возможен ответ без JSON.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "description": "Рекрутер запускает ok. Остальные варианты моделируют случаи для super-admin. Проверять error в ответе даже при HTTP 200.",
+        "security": [
+          {
+            "payloadSession": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "mode": {
+                    "type": "string",
+                    "enum": [
+                      "ok",
+                      "new",
+                      "closed",
+                      "auth",
+                      "offline",
+                      "limit",
+                      "partial",
+                      "empty"
+                    ]
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "mode"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "http://127.0.0.1:8081"
+              ]
+            }
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Seo": {
+        "type": "object",
+        "properties": {
+          "seoTitle": {
+            "type": "string"
+          },
+          "seoTitleKk": {
+            "type": "string"
+          },
+          "seoTitleEn": {
+            "type": "string"
+          },
+          "seo": {
+            "type": "string"
+          },
+          "seoKk": {
+            "type": "string"
+          },
+          "seoEn": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "Job": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]*$",
+            "example": "56112"
+          },
+          "title": {
+            "type": "string"
+          },
+          "city": {
+            "type": "string"
+          },
+          "dir": {
+            "type": "integer",
+            "minimum": -1,
+            "maximum": 3,
+            "description": "-1 без направления, 0 IT, 1 Tech, 2 Back Office, 3 Front Line"
+          },
+          "exp": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "full",
+              "part",
+              "",
+              "project",
+              "probation"
+            ]
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "office",
+              "remote",
+              "hybrid",
+              ""
+            ]
+          },
+          "body": {
+            "type": "string"
+          },
+          "skills": {
+            "type": "string",
+            "description": "Строка навыков через запятую"
+          },
+          "conditions": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string",
+            "description": "ISO 8601 или пустая строка"
+          },
+          "url": {
+            "type": "string",
+            "description": "Разрешённая ссылка Sobes либо пустая строка"
+          },
+          "manual": {
+            "type": "boolean"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Seo"
+          },
+          "salary": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "title",
+          "city",
+          "dir",
+          "exp",
+          "type",
+          "format",
+          "body",
+          "skills",
+          "conditions",
+          "date",
+          "url"
+        ],
+        "example": {
+          "id": "56112",
+          "title": "Продуктовый аналитик",
+          "city": "Алматы",
+          "dir": 0,
+          "exp": "от 1 года до 3 лет",
+          "type": "full",
+          "format": "hybrid",
+          "body": "Искать точки роста в мобильном приложении, строить воронки и оценивать эффект экспериментов.",
+          "skills": "SQL, A/B-тесты, Python, Power BI",
+          "conditions": "Опыт от 1 года до 3 лет. Полный день.",
+          "date": "2026-12-14T00:00:00.000Z",
+          "url": "https://tele2.sobes.kz/vacancy/56112"
+        }
+      },
+      "Catalog": {
+        "type": "object",
+        "properties": {
+          "jobs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Job"
+            }
+          },
+          "last": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "error": {
+            "type": "string",
+            "description": "Пустая строка при успехе. При сбое показываем последний успешный список с предупреждением."
+          },
+          "remote": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "jobs",
+          "last",
+          "error"
+        ]
+      },
+      "PrivateJob": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]*$",
+            "example": "56112"
+          },
+          "title": {
+            "type": "string"
+          },
+          "city": {
+            "type": "string"
+          },
+          "dir": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 3,
+            "description": "0 IT, 1 Tech, 2 Back Office, 3 Front Line"
+          },
+          "exp": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "full",
+              "part"
+            ]
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "office",
+              "remote",
+              "hybrid",
+              ""
+            ]
+          },
+          "body": {
+            "type": "string"
+          },
+          "skills": {
+            "type": "string",
+            "description": "Строка навыков через запятую"
+          },
+          "conditions": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "url": {
+            "type": "string",
+            "description": "Разрешённая ссылка Sobes либо пустая строка"
+          },
+          "manual": {
+            "type": "boolean"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Seo"
+          },
+          "staff": {
+            "type": "integer"
+          },
+          "closed": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "title",
+          "city",
+          "dir",
+          "exp",
+          "type",
+          "format",
+          "body",
+          "skills",
+          "conditions",
+          "date",
+          "url",
+          "staff",
+          "closed"
+        ]
+      },
+      "WriteJob": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^([1-9][0-9]*)?$",
+            "description": "Для новой вакансии пустая строка"
+          },
+          "staff": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "title": {
+            "type": "string"
+          },
+          "city": {
+            "type": "string"
+          },
+          "dir": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 3,
+            "description": "0 IT, 1 Tech, 2 Back Office, 3 Front Line"
+          },
+          "exp": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "full",
+              "part"
+            ]
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "office",
+              "hybrid",
+              "remote"
+            ]
+          },
+          "body": {
+            "type": "string"
+          },
+          "skills": {
+            "type": "string",
+            "description": "Строка навыков через запятую"
+          },
+          "conditions": {
+            "type": "string"
+          },
+          "closed": {
+            "type": "boolean"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Seo"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "title",
+          "city",
+          "dir",
+          "type",
+          "format",
+          "body",
+          "closed"
+        ]
+      },
+      "Application": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "job": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]*$",
+            "example": "56112"
+          },
+          "title": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "maxLength": 180
+          },
+          "fullName": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string"
+          },
+          "cv": {
+            "type": "string"
+          },
+          "stage": {
+            "type": "string",
+            "enum": [
+              "new",
+              "short",
+              "interview",
+              "hold"
+            ]
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "ext": {
+            "type": "string",
+            "enum": [
+              "",
+              ".pdf",
+              ".docx"
+            ]
+          },
+          "motivation": {
+            "type": "string",
+            "maxLength": 2000,
+            "description": "Необязательное мотивационное письмо. Доступно только сотрудникам с правом просмотра откликов."
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "job",
+          "title",
+          "email",
+          "fullName",
+          "phone",
+          "cv",
+          "stage",
+          "at",
+          "ext"
+        ]
+      },
+      "Finding": {
+        "type": "object",
+        "properties": {
+          "skill": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "missing",
+              "clarify",
+              "example"
+            ]
+          },
+          "quote": {
+            "type": "string"
+          },
+          "question": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "skill",
+          "state",
+          "quote",
+          "question"
+        ]
+      },
+      "Ok": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "ok"
+        ]
+      },
+      "Error": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "error"
+        ]
+      }
+    },
+    "securitySchemes": {
+      "payloadSession": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "payload-token"
+      }
+    }
+  }
+}

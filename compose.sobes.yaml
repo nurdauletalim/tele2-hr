@@ -1,0 +1,17 @@
+services:
+  api:
+    user: "${SPACE_UID:-10001}"
+    environment:
+      SOBES_MODE: test
+      JDBC_URL: jdbc:postgresql://db:5432/jobs?currentSchema=sobes
+      SEED_EXAMPLES: "no"
+    secrets: [sobes]
+  scheduler:
+    user: "${SPACE_UID:-10001}"
+    environment:
+      SOBES_MODE: test
+      JDBC_URL: jdbc:postgresql://db:5432/jobs?currentSchema=sobes
+    secrets: [sobes]
+secrets:
+  sobes:
+    file: ./.secrets/sobes.json
