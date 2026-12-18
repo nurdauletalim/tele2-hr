@@ -9,15 +9,14 @@ import lombok.NoArgsConstructor;
 
 import java.time.Instant;
 
-/** Singleton row tracking the last successful Sobes sync. */
 @Data
 @NoArgsConstructor
 @Entity
-@Table(name="sync_state")
+@Table(name = "sync_state")
 public class SyncState {
     @Id
-    private Boolean singleton=Boolean.TRUE;
+    private Boolean singleton = Boolean.TRUE;
     private Instant lastOk;
-    @Column(columnDefinition="text")
+    @Column(columnDefinition = "text")
     private String problem;
 }

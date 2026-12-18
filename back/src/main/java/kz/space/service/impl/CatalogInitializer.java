@@ -12,16 +12,44 @@ import java.time.Instant;
 import java.util.List;
 
 @Component
-public record CatalogInitializer(VacancySyncService sync, VacancyService vacancies, SobesClient sobes, JdbcTemplate db) implements ApplicationRunner {
+public class CatalogInitializer implements ApplicationRunner {
+    private static final Duration MAX_CATALOG_AGE = Duration.ofDays(1);
+    private static final List<String> EXAMPLE_SAMPLES = List.of("analytics", "data", "service");
+
+    private final VacancySyncService sync;
+    private final VacancyService vacancies;
+    private final SobesClient sobes;
+    private final JdbcTemplate db;
+
+    public CatalogInitializer(VacancySyncService sync, VacancyService vacancies, SobesClient sobes, JdbcTemplate db) {
+        this.sync = sync;
+        this.vacancies = vacancies;
+        this.sobes = sobes;
+        this.db = db;
+    }
+
+    @Override
     public void run(ApplicationArguments args) {
-        if (args.getNonOptionArgs().contains("sync")) return;
-        var prev=vacancies.catalog();
-        if (prev.last()==null || prev.last().isBefore(Instant.now().minus(Duration.ofDays(1))) || sobes.test) {
-            if (!sync.refresh("ok")) System.err.println("catalog_sync_failed");
+        if (args.getNonOptionArgs().contains("sync")) {
+            return;
         }
-        if (!sobes.test && "yes".equals(System.getenv("SEED_EXAMPLES"))) {
-            for (var name: List.of("analytics","data","service"))
-                db.update("insert into applications(job,title,email,sample) values ('56112','Продуктовый аналитик',?,?) on conflict do nothing",name+"@example.org",name);
+        if (shouldSyncOnStartup() && !sync.refresh("ok")) {
+            System.err.println("catalog_sync_failed");
+        }
+        if (!sobes.isTestMode() && "yes".equals(System.getenv("SEED_EXAMPLES"))) {
+            seedExampleApplications();
+        }
+    }
+
+    private boolean shouldSyncOnStartup() {
+        Instant lastSync = vacancies.catalog().last();
+        return lastSync == null || lastSync.isBefore(Instant.now().minus(MAX_CATALOG_AGE)) || sobes.isTestMode();
+    }
+
+    private void seedExampleApplications() {
+        for (String sample : EXAMPLE_SAMPLES) {
+            db.update("insert into applications(job,title,email,sample) values ('56112','Продуктовый аналитик',?,?) "
+                    + "on conflict do nothing", sample + "@example.org", sample);
         }
     }
 }

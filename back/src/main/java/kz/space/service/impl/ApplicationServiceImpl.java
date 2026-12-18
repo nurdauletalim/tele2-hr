@@ -1,7 +1,10 @@
 package kz.space.service.impl;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import jakarta.servlet.http.HttpServletRequest;
+import kz.space.entity.JobApplication;
 import kz.space.model.dto.Finding;
 import kz.space.model.dto.ResumeFile;
 import kz.space.repository.JobApplicationRepository;
@@ -11,6 +14,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.multipart.MultipartHttpServletRequest;
 
 import java.io.IOException;
@@ -21,90 +25,126 @@ import java.util.Set;
 
 import static kz.space.Json.str;
 import static kz.space.Validation.email;
+import static kz.space.Validation.error;
 import static kz.space.Validation.require;
 
 @Service
 public class ApplicationServiceImpl implements ApplicationService {
+    private static final Set<String> STAGES = Set.of("new", "short", "interview", "hold");
+    private static final Set<String> RESUME_EXTENSIONS = Set.of(".pdf", ".docx");
+    private static final int MAX_NAME_LENGTH = 120;
+    private static final int MAX_MOTIVATION_LENGTH = 2000;
+
     private final JdbcTemplate db;
     private final ObjectMapper json;
     private final JobApplicationRepository applications;
     private final VacancyService vacancies;
-    @Value("${tele2-hr.site-url}")
-    private String site;
+    private final String site;
 
-    public ApplicationServiceImpl(JdbcTemplate db, ObjectMapper json, JobApplicationRepository applications, VacancyService vacancies) {
+    public ApplicationServiceImpl(JdbcTemplate db, ObjectMapper json, JobApplicationRepository applications,
+                                  VacancyService vacancies, @Value("${tele2-hr.site-url}") String site) {
         this.db = db;
         this.json = json;
         this.applications = applications;
         this.vacancies = vacancies;
+        this.site = site;
     }
 
-    /**
-     * Postgres-specific "insert ... on conflict do nothing" has no clean JPA equivalent that preserves the 409-duplicate contract, so this one write stays on JdbcTemplate.
-     */
     @Override
     @Transactional
-    public Object apply(MultipartHttpServletRequest req) throws IOException {
-        require(site.equals(req.getHeader("Origin")), 403, "origin");
-        String address = email(ResumeValidator.field(req, "email"), "on".equals(ResumeValidator.field(req, "consent")));
-        String name = ResumeValidator.field(req, "fullName"), phone = ResumeValidator.field(req, "phone");
-        String motive = ResumeValidator.field(req, "motivation").replace("\r\n", "\n");
-        require(!name.isBlank() && name.codePointCount(0, name.length()) <= 120 && name.chars().noneMatch(Character::isISOControl), 422, "name");
-        require(motive.codePointCount(0, motive.length()) <= 2000 && !motive.contains("\0"), 422, "motivation");
-        require(ResumeValidator.phone(phone), 422, "phone");
-        require(req.getFileMap().size() == 1 && req.getFiles("resume").size() == 1, 422, "resume");
-        var file = req.getFile("resume");
-        String filename = String.valueOf(file.getOriginalFilename()).toLowerCase(Locale.ROOT);
-        String ext = filename.substring(Math.max(0, filename.lastIndexOf('.')));
-        byte[] bytes = file.getBytes();
-        require(ResumeValidator.valid(ext, bytes), 422, "resume");
-        String job = ResumeValidator.field(req, "job");
-        var vacancy = vacancies.find(job).orElse(null);
-        require(vacancy != null, 409, "closed");
-        int n = db.update("""
+    public Map<String, Boolean> apply(MultipartHttpServletRequest request) throws IOException {
+        require(site.equals(request.getHeader("Origin")), 403, "origin");
+        String address = email(field(request, "email"), "on".equals(field(request, "consent")));
+        String name = field(request, "fullName");
+        String phone = field(request, "phone");
+        String motivation = field(request, "motivation").replace("\r\n", "\n");
+        require(!name.isBlank()
+                && name.codePointCount(0, name.length()) <= MAX_NAME_LENGTH
+                && name.chars().noneMatch(Character::isISOControl), 422, "name");
+        require(motivation.codePointCount(0, motivation.length()) <= MAX_MOTIVATION_LENGTH
+                && !motivation.contains("\0"), 422, "motivation");
+        require(ResumeValidator.isValidPhone(phone), 422, "phone");
+
+        require(request.getFileMap().size() == 1 && request.getFiles("resume").size() == 1, 422, "resume");
+        MultipartFile file = request.getFile("resume");
+        String ext = extension(file.getOriginalFilename());
+        byte[] resume = file.getBytes();
+        require(ResumeValidator.isValidResume(ext, resume), 422, "resume");
+
+        String job = field(request, "job");
+        JsonNode vacancy = vacancies.find(job).orElseThrow(() -> error(409, "closed"));
+        // "on conflict do nothing" makes the duplicate check atomic, which JPA cannot express.
+        int inserted = db.update("""
                 insert into applications(job,title,email,full_name,phone,resume_ext,resume,motivation)
                 values (?,?,?,?,?,?,?,?) on conflict do nothing
-                """, job, str(vacancy, "title"), address, name, phone, ext, bytes, motive);
-        require(n > 0, 409, "duplicate");
+                """, job, str(vacancy, "title"), address, name, phone, ext, resume, motivation);
+        require(inserted > 0, 409, "duplicate");
         return Map.of("ok", true);
     }
 
     @Override
-    public Object list() {
+    public List<ObjectNode> list() {
         return applications.findAllByOrderByConsentAtDescIdDesc().stream()
-                .map(a -> json.createObjectNode().put("id", a.getId()).put("job", a.getJob())
-                        .put("title", a.getTitle()).put("email", a.getEmail()).put("cv", ReviewEngine.samples.getOrDefault(a.getSample(), ""))
-                        .put("stage", a.getStage()).put("at", a.getConsentAt().toString()).put("fullName", a.getFullName())
-                        .put("phone", a.getPhone()).put("ext", a.getResumeExt()).put("motivation", a.getMotivation()))
+                .map(this::toJson)
                 .toList();
     }
 
     @Override
     public ResumeFile resume(long id) {
-        var application = applications.findById(id).filter(a -> a.getResume() != null).orElse(null);
-        require(application != null, 404, "resume");
-        require(Set.of(".pdf", ".docx").contains(application.getResumeExt()), 404, "resume");
+        JobApplication application = applications.findById(id)
+                .filter(a -> a.getResume() != null && RESUME_EXTENSIONS.contains(a.getResumeExt()))
+                .orElseThrow(() -> error(404, "resume"));
         return new ResumeFile(application.getResumeExt(), application.getResume());
     }
 
     @Override
     @Transactional
     public void stage(long id, String stage) {
-        require(Set.of("new", "short", "interview", "hold").contains(stage), 400, "stage");
-        var application = applications.findById(id).orElse(null);
-        require(application != null, 404, "application");
+        require(STAGES.contains(stage), 400, "stage");
+        JobApplication application = findApplication(id);
         application.setStage(stage);
         applications.save(application);
     }
 
     @Override
     public List<Finding> review(long id) {
-        var application = applications.findById(id).orElse(null);
-        require(application != null, 404, "application");
-        String cv = ReviewEngine.samples.get(application.getSample());
+        JobApplication application = findApplication(id);
+        String cv = ReviewEngine.SAMPLES.get(application.getSample());
         require(cv != null, 422, "no_sample");
-        var job = vacancies.find(application.getJob()).orElse(null);
-        require(job != null, 409, "closed");
+        JsonNode job = vacancies.find(application.getJob()).orElseThrow(() -> error(409, "closed"));
         return ReviewEngine.review(str(job, "skills"), cv);
+    }
+
+    private JobApplication findApplication(long id) {
+        return applications.findById(id).orElseThrow(() -> error(404, "application"));
+    }
+
+    private ObjectNode toJson(JobApplication application) {
+        return json.createObjectNode()
+                .put("id", application.getId())
+                .put("job", application.getJob())
+                .put("title", application.getTitle())
+                .put("email", application.getEmail())
+                .put("cv", ReviewEngine.SAMPLES.getOrDefault(application.getSample(), ""))
+                .put("stage", application.getStage())
+                .put("at", application.getConsentAt().toString())
+                .put("fullName", application.getFullName())
+                .put("phone", application.getPhone())
+                .put("ext", application.getResumeExt())
+                .put("motivation", application.getMotivation());
+    }
+
+    private static String extension(String filename) {
+        String name = String.valueOf(filename).toLowerCase(Locale.ROOT);
+        return name.substring(Math.max(0, name.lastIndexOf('.')));
+    }
+
+    private static String field(HttpServletRequest request, String name) {
+        String[] values = request.getParameterValues(name);
+        if (values == null) {
+            return "";
+        }
+        require(values.length == 1, 422, "input");
+        return values[0].strip();
     }
 }

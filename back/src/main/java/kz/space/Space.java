@@ -10,36 +10,43 @@ import org.springframework.boot.WebApplicationType;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.scheduling.annotation.EnableScheduling;
 
-import java.util.Arrays;
+import java.util.List;
 
 @SpringBootApplication
 @EnableScheduling
 public class Space {
     public static void main(String[] args) {
-        if (Arrays.asList(args).contains("probe")) {
-            try {
-                var json=new ObjectMapper();
-                var mapper=new SobesVacancyMapper(json);
-                var mockSource=new SobesMockSource(json);
-                var source=new SobesClient(json,mapper,mockSource);
-                if (!source.test) throw new IllegalArgumentException();
-                var jobs=source.load("ok");
-                System.out.println("Sobes OK · "+jobs.size()+" вакансий");
-            } catch (Exception ex) {
-                System.err.println("Sobes недоступен. Проверь режим, доступы и соединение.");
-                System.exit(1);
-            }
+        List<String> commands = List.of(args);
+        if (commands.contains("probe")) {
+            probeSobes();
             return;
         }
-        boolean job = Arrays.asList(args).contains("sync");
+
+        boolean syncOnly = commands.contains("sync");
         SpringApplication app = new SpringApplication(Space.class);
-        if (job) System.setProperty("space.sync","true");
-        if (job) app.setWebApplicationType(WebApplicationType.NONE);
-        var context=app.run(args);
-        if (job) {
-            boolean ok=context.getBean(VacancySyncService.class).refresh("ok");
+        if (syncOnly) {
+            System.setProperty("space.sync", "true");
+            app.setWebApplicationType(WebApplicationType.NONE);
+        }
+        var context = app.run(args);
+        if (syncOnly) {
+            boolean synced = context.getBean(VacancySyncService.class).refresh("ok");
             context.close();
-            System.exit(ok ? 0 : 1);
+            System.exit(synced ? 0 : 1);
+        }
+    }
+
+    private static void probeSobes() {
+        try {
+            var json = new ObjectMapper();
+            var sobes = new SobesClient(json, new SobesVacancyMapper(json), new SobesMockSource(json));
+            if (!sobes.isTestMode()) {
+                throw new IllegalArgumentException();
+            }
+            System.out.println("Sobes OK · " + sobes.load("ok").size() + " вакансий");
+        } catch (Exception e) {
+            System.err.println("Sobes недоступен. Проверь режим, доступы и соединение.");
+            System.exit(1);
         }
     }
 }

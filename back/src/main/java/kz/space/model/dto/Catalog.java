@@ -9,7 +9,15 @@ import static kz.space.Json.str;
 
 public record Catalog(ArrayNode jobs, Instant last, String error, boolean remote) {
     public JsonNode find(String id) {
-        for (var j : jobs) if (str(j,"id").equals(id)) return j;
+        for (JsonNode job : jobs) {
+            if (str(job, "id").equals(id)) {
+                return job;
+            }
+        }
         return null;
+    }
+
+    public boolean contains(String id) {
+        return find(id) != null;
     }
 }

@@ -15,21 +15,24 @@ import lombok.ToString;
 
 import java.time.Instant;
 
-/** A pending or sent mail-queue entry. See AlertServiceImpl for why writes stay on JdbcTemplate. */
+/**
+ * Read-only mapping, see {@link Alert} for why the queue is written through JdbcTemplate.
+ */
 @Data
 @NoArgsConstructor
 @Entity
-@Table(name="mail_queue")
+@Table(name = "mail_queue")
 public class MailQueueItem {
-    @Id @GeneratedValue(strategy=GenerationType.IDENTITY)
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     @ToString.Exclude
     @EqualsAndHashCode.Exclude
     @ManyToOne
-    @JoinColumn(name="alert")
+    @JoinColumn(name = "alert")
     private Alert alert;
     private String job;
-    @Column(columnDefinition="text")
+    @Column(columnDefinition = "text")
     private String body;
     private int attempts;
     private Instant nextTry;

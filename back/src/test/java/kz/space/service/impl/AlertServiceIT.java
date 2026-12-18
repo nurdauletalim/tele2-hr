@@ -12,15 +12,18 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 @Transactional
 class AlertServiceIT extends IntegrationBase {
-    @Autowired AlertService alerts;
-    @Autowired JdbcTemplate db;
+    @Autowired
+    AlertService alerts;
+    @Autowired
+    JdbcTemplate db;
 
-    @Test void subscribingQueuesAConfirmationEmail() {
-        var filters=JsonNodeFactory.instance.objectNode().put("city","Алматы");
-        alerts.subscribe("subscriber@example.org",filters);
-        Long pending=db.queryForObject(
-            "select count(*) from mail_queue q join alerts a on a.id=q.alert where a.email=? and q.job='confirm'",
-            Long.class,"subscriber@example.org");
-        assertEquals(1L,pending);
+    @Test
+    void subscribingQueuesAConfirmationEmail() {
+        var filters = JsonNodeFactory.instance.objectNode().put("city", "Алматы");
+        alerts.subscribe("subscriber@example.org", filters);
+        Long pending = db.queryForObject(
+                "select count(*) from mail_queue q join alerts a on a.id=q.alert where a.email=? and q.job='confirm'",
+                Long.class, "subscriber@example.org");
+        assertEquals(1L, pending);
     }
 }
