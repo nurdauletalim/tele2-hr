@@ -790,10 +790,6 @@ details p {
     margin-bottom: 4px;
 }
 
-.feature-story .writer {
-    display: none;
-}
-
 .article>div:last-child {
     padding: 22px;
 }
@@ -838,23 +834,171 @@ details p {
     right: -6%;
 }
 
-.feature-story {
+.blog-stories {
     display: grid;
-    grid-template-columns: minmax(280px, 34%) 1fr;
-    gap: clamp(30px, 5vw, 84px);
+    grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
+    gap: clamp(20px, 3vw, 36px) 12px;
 }
 
-.feature-story p {
-    font-size: var(--lead);
-    max-width: 32em;
+.blog-stories h2 {
+    margin: 0;
+    text-wrap: pretty;
+}
+
+.story-nav {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.story-nav button {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+    background: var(--subtle);
+}
+
+.story-nav button:last-child svg {
+    transform: rotate(180deg);
+}
+
+.story-nav button:disabled {
+    opacity: .4;
+    cursor: default;
+}
+
+.story-nav button:enabled:is(:hover, :focus-visible) {
+    background: var(--blue);
+    color: var(--ink);
+}
+
+.story-nav span {
+    color: var(--hint);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.story-nav b {
+    color: var(--fg);
+}
+
+#stories {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 100%;
+    gap: 32px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+}
+
+#stories::-webkit-scrollbar {
+    display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    #stories {
+        scroll-behavior: smooth;
+    }
+}
+
+.feature-story {
+    scroll-snap-align: start;
+    display: grid;
+    grid-template-columns: min(37%, 340px) minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(24px, 5vw, 72px);
+}
+
+.story-art {
+    display: grid;
+    place-items: center;
+    container-type: inline-size;
+    border-radius: 20px;
+}
+
+.story-art .storyPhoto {
+    width: auto;
+    max-width: 100%;
+    max-height: 125cqw;
+    object-fit: contain;
+    object-position: center;
+}
+
+.story-art .cover {
+    aspect-ratio: 4 / 5;
+}
+
+.story-copy {
+    min-width: 0;
+    max-width: 680px;
+}
+
+.story-copy .meta {
+    gap: 6px 14px;
+    margin-bottom: 14px;
+}
+
+.story-copy .meta span {
+    padding: 5px 12px;
+    border-radius: 24px;
+    background: var(--tint);
+    color: var(--link);
+    font-weight: 700;
+}
+
+.story-copy h3 {
+    font-size: clamp(26px, 3vw, 40px);
+    line-height: 1.1;
+    text-wrap: pretty;
+}
+
+.story-copy h3 a:hover {
+    color: var(--link);
+}
+
+.story-copy p {
+    font-size: clamp(16px, 1.65vw, 20px);
+    line-height: 1.45;
+    margin: 14px 0 0;
+    display: -webkit-box;
+    -webkit-line-clamp: 4;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.story-copy .plain {
+    margin-top: 4px;
+}
+
+.story-copy .byline {
+    border-top: 1px solid var(--line);
+    margin-top: 12px;
+    padding-top: 16px;
+}
+
+.story-copy .byline > div {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 4px 14px;
+}
+
+.story-copy .byline b {
+    flex-basis: 100%;
+}
+
+.story-copy .byline small {
     margin: 0;
 }
 
-.feature-story .byline {
-    border-top: 1px solid var(--line);
-    margin-top: 16px;
-    padding-top: 18px;
+.feature-story a:focus-visible {
+    outline-offset: -3px;
 }
 
 .place {
@@ -1408,8 +1552,44 @@ dialog h2, dialog>h3 {
         gap: 20px;
     }
 
-    .feature-story .article {
-        max-width: 420px;
+    .blog-stories h2 {
+        font-size: clamp(23px, 6.6vw, 32px);
+    }
+
+    .story-nav {
+        gap: 6px;
+    }
+
+    .story-nav button {
+        width: 38px;
+        height: 38px;
+        border-radius: 12px;
+    }
+
+    .story-art {
+        width: min(68%, 214px);
+        justify-self: center;
+    }
+
+    .story-copy {
+        align-self: start;
+    }
+
+    .story-copy h3 {
+        font-size: 24px;
+    }
+
+    .story-copy .meta {
+        margin-bottom: 10px;
+    }
+
+    .story-copy p {
+        margin-top: 10px;
+    }
+
+    .story-copy .byline {
+        margin-top: 4px;
+        padding-top: 12px;
     }
 
     .byline {

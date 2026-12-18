@@ -377,10 +377,7 @@ export function mountPortal(initial: Content, copy: any, icons: any, demo?: Demo
         const latestJobs = site.jobs.slice(0, 3).map(jobRow).join('')
         const aboutLink = linkButton(navLabels().about, 'about')
         const opportunitiesImage = `<img loading="lazy" src="${assetURL('opportunities.webp')}" alt="">`
-        const blogTitle = navLabels().blog + ' Tele2 Space'
-        const blog = site.posts.length
-            ? '<section class="wrap"><h2>' + blogTitle + '</h2>' + featureStory(site.posts[0]) + '</section>'
-            : ''
+        const blog = site.posts.length ? blogStories() : ''
         return `<div class="hero"><div class="wrap heroInner">
             ${heroHTML(home)}
             </div></div>
@@ -594,14 +591,15 @@ export function mountPortal(initial: Content, copy: any, icons: any, demo?: Demo
             <div class="line apply-actions">${apply}${sobes}</div></section>`
     }
 
-    function coverHTML(post: any) {
+    function coverHTML(post: any, lazy = false) {
         if (!post.cover) {
             return '<div class="cover"><b>' + escapeHTML(post.category) + '</b>' +
                 '<img alt="" src="' + assetURL('0.webp') + '"></div>'
         }
         const poster = post.cover.endsWith('/story-data-office.webp') ||
             post.cover === demo?.assets['/story-data-office.webp']
-        return '<img class="storyPhoto' + (poster ? ' storyPoster' : '') + '" ' +
+        const loading = lazy ? 'loading="lazy" ' : ''
+        return '<img ' + loading + 'class="storyPhoto' + (poster ? ' storyPoster' : '') + '" ' +
             'src="' + escapeHTML(mediaURL(post.cover)) + '" alt="' + escapeHTML(post.author) + '">'
     }
 
@@ -631,11 +629,62 @@ export function mountPortal(initial: Content, copy: any, icons: any, demo?: Demo
             '<small>' + articles + '</small></div>' + ARROW_ICON + '</a>'
     }
 
-    function featureStory(post: any) {
-        const readLabel = t('Читать статью', 'Мақаланы оқу', 'Read article')
-        const readLink = linkButton(readLabel, 'post/' + escapeHTML(post.slug), 'plain')
-        return '<div class="feature-story">' + articleCard(post) +
-            '<div><p>' + escapeHTML(post.intro) + '</p>' + readLink + authorLink(post, false) + '</div></div>'
+    function featureStory(post: any, index: number) {
+        const href = 'post/' + escapeHTML(post.slug)
+        const title = escapeHTML(post.title)
+        const category = post.category ? '<span>' + escapeHTML(post.category) + '</span>' : ''
+        const meta = formatDate(post.date) + ' · ' + readingMinutes(post) + ' ' + minutesLabel()
+        const intro = post.intro ? '<p>' + escapeHTML(post.intro) + '</p>' : ''
+        const readLink = linkButton(t('Читать статью', 'Мақаланы оқу', 'Read article'), href, 'plain')
+        return `<article class="feature-story" aria-labelledby="story-${index}">
+            <a class="story-art" href="#${href}" aria-label="${title}" tabindex="-1">${coverHTML(post, true)}</a>
+            <div class="story-copy">
+            <div class="meta">${category}<small>${meta}</small></div>
+            <h3 id="story-${index}"><a href="#${href}">${title}</a></h3>
+            ${intro}${readLink}${authorLink(post, false)}
+            </div></article>`
+    }
+
+    function blogStories() {
+        const count = site.posts.length
+        const carousel = count > 1
+        const controls = carousel ? `<div class="story-nav">
+            <button type="button" aria-label="${t('Предыдущая статья', 'Алдыңғы мақала', 'Previous article')}" aria-controls="stories" disabled>${icon('ChevronLeft')}</button>
+            <span aria-live="polite" aria-atomic="true"><b>1</b> / ${count}</span>
+            <button type="button" aria-label="${t('Следующая статья', 'Келесі мақала', 'Next article')}" aria-controls="stories">${icon('ChevronLeft')}</button>
+            </div>` : ''
+        const railAttributes = carousel ? 'tabindex="0" role="group" aria-labelledby="stories-heading"' : ''
+        const stories = site.posts.map((post, index) => featureStory(post, index)).join('')
+        return `<section class="wrap blog-stories" aria-labelledby="stories-heading">
+            <h2 id="stories-heading">${navLabels().blog} Tele2 Space</h2>${controls}
+            <div id="stories" ${railAttributes}>${stories}</div>
+            </section>`
+    }
+
+    function bindStories() {
+        const rail = document.getElementById('stories')!
+        const [prev, next] = rail.parentElement!.querySelectorAll<HTMLButtonElement>('.story-nav button')
+        const counter = rail.parentElement!.querySelector('.story-nav b')!
+        const last = rail.children.length - 1
+        const step = () => (rail.scrollWidth - rail.clientWidth) / last
+        const current = () => Math.max(0, Math.min(last, Math.round(rail.scrollLeft / step())))
+        const move = (delta: number) => rail.scrollTo({left: step() * (current() + delta)})
+
+        prev.onclick = () => move(-1)
+        next.onclick = () => move(1)
+        rail.onscroll = () => {
+            const index = current()
+            if (index + 1 === Number(counter.textContent)) return
+            counter.textContent = String(index + 1)
+            prev.disabled = index <= 0
+            next.disabled = index >= last
+        }
+        rail.onkeydown = event => {
+            if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
+            event.preventDefault()
+            if (event.target !== rail) rail.focus({preventScroll: true})
+            move(event.key === 'ArrowLeft' ? -1 : 1)
+        }
     }
 
     function articlePage(post: any) {
@@ -985,6 +1034,7 @@ export function mountPortal(initial: Content, copy: any, icons: any, demo?: Demo
         updateDocumentMeta(job, post)
         app.innerHTML = siteLinks(header() + '<main>' + pageBody(job, post) + '</main>' + FOOTER)
         if (page === 'jobs') renderResults()
+        if (page === 'home' && site.posts.length > 1) bindStories()
     }
 
     function routeFromPath() {
