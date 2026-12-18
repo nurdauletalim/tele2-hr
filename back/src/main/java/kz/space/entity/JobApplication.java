@@ -14,20 +14,21 @@ import java.time.Instant;
 @Data
 @NoArgsConstructor
 @Entity
-@Table(name="applications")
+@Table(name = "applications")
 public class JobApplication {
-    @Id @GeneratedValue(strategy=GenerationType.IDENTITY)
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     private String job;
     private String title;
     private String email;
-    private Instant consentAt=Instant.now();
+    private Instant consentAt = Instant.now();
     private String sample;
-    private String stage="new";
+    private String stage = "new";
     private String fullName;
     private String phone;
     private String resumeExt;
     private byte[] resume;
-    @Column(columnDefinition="text")
+    @Column(columnDefinition = "text")
     private String motivation;
 }

@@ -11,20 +11,20 @@ import lombok.NoArgsConstructor;
 import java.time.Instant;
 
 /**
- * A saved job-alert subscription. Documented as a JPA entity for schema validation; the
- * subscribe/verify/queue logic stays on JdbcTemplate (see AlertServiceImpl) because it relies on
- * Postgres-specific partial "on conflict ... where ..." upserts that have no clean JPA equivalent.
- * The jsonb "filters" column is intentionally left unmapped here since nothing reads it through JPA.
+ * Mapped only so that Hibernate validates the schema. Writes go through JdbcTemplate in AlertServiceImpl because
+ * they rely on Postgres partial {@code on conflict ... where} upserts; the jsonb {@code filters} column is
+ * deliberately left unmapped.
  */
 @Data
 @NoArgsConstructor
 @Entity
-@Table(name="alerts")
+@Table(name = "alerts")
 public class Alert {
-    @Id @GeneratedValue(strategy=GenerationType.IDENTITY)
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     private String email;
     private String tokenHash;
-    private Instant consentAt=Instant.now();
+    private Instant consentAt = Instant.now();
     private boolean active;
 }

@@ -1,2 +1,3 @@
 import {withPayload} from '@payloadcms/next/withPayload'
-export default withPayload({poweredByHeader:false,devIndicators:false,reactStrictMode:true})
+
+export default withPayload({poweredByHeader: false, devIndicators: false, reactStrictMode: true})

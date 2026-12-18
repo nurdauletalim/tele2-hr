@@ -2,17 +2,20 @@ package kz.space.service.impl;
 
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ResumeValidatorTest {
-    @Test void phoneAcceptsDigitsWithinRange() {
-        assertTrue(ResumeValidator.phone("+7 700 000 00 00"));
-        assertFalse(ResumeValidator.phone("    "));
+    @Test
+    void phoneAcceptsDigitsWithinRange() {
+        assertTrue(ResumeValidator.isValidPhone("+7 700 000 00 00"));
+        assertFalse(ResumeValidator.isValidPhone("    "));
     }
 
-    @Test void validChecksPdfAndDocxSignatures() {
-        assertFalse(ResumeValidator.valid(".pdf","text".getBytes()));
-        assertTrue(ResumeValidator.valid(".pdf","%PDF-1.4\n%%EOF".getBytes()));
-        assertFalse(ResumeValidator.valid(".docx","%PDF-1.4\n%%EOF".getBytes()));
+    @Test
+    void validChecksPdfAndDocxSignatures() {
+        assertFalse(ResumeValidator.isValidResume(".pdf", "text".getBytes()));
+        assertTrue(ResumeValidator.isValidResume(".pdf", "%PDF-1.4\n%%EOF".getBytes()));
+        assertFalse(ResumeValidator.isValidResume(".docx", "%PDF-1.4\n%%EOF".getBytes()));
     }
 }

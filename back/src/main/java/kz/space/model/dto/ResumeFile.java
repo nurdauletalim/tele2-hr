@@ -1,3 +1,4 @@
 package kz.space.model.dto;
 
-public record ResumeFile(String ext, byte[] bytes) {}
+public record ResumeFile(String ext, byte[] bytes) {
+}

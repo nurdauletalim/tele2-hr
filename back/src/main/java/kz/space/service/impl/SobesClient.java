@@ -6,6 +6,7 @@ import com.fasterxml.jackson.databind.node.ArrayNode;
 import org.springframework.stereotype.Component;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -13,55 +14,188 @@ import java.net.http.HttpResponse;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.function.IntFunction;
+import java.util.stream.Collectors;
 
 @Component
 public class SobesClient {
-    private static final String BASE = "https://api.sobes.kz/hr/";
-    private final HttpClient client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(6))
-            .followRedirects(HttpClient.Redirect.NEVER).build();
+    private static final String BASE_URL = "https://api.sobes.kz/hr/";
+    private static final int MAX_PAGES = 100;
+    private static final int MAX_RESPONSE_BYTES = 16 * 1024 * 1024;
+    private static final int DETAIL_FETCH_THREADS = 3;
+
+    private final HttpClient client = HttpClient.newBuilder()
+            .connectTimeout(Duration.ofSeconds(6))
+            .followRedirects(HttpClient.Redirect.NEVER)
+            .build();
     private final ObjectMapper json;
     private final SobesVacancyMapper mapper;
     private final SobesMockSource mockSource;
-    public final boolean test;
+    private final boolean testMode;
 
     public SobesClient(ObjectMapper json, SobesVacancyMapper mapper, SobesMockSource mockSource) {
-        this.json = json; this.mapper = mapper; this.mockSource = mockSource;
-        String mode = System.getenv().getOrDefault("SOBES_MODE","mock");
-        check(Set.of("test","mock").contains(mode));
-        test = mode.equals("test");
+        this.json = json;
+        this.mapper = mapper;
+        this.mockSource = mockSource;
+        String mode = System.getenv().getOrDefault("SOBES_MODE", "mock");
+        check(Set.of("test", "mock").contains(mode));
+        this.testMode = mode.equals("test");
+    }
+
+    /**
+     * {@code true} when talking to the real Sobes API; {@code false} when serving local fixtures.
+     */
+    public boolean isTestMode() {
+        return testMode;
+    }
+
+    public ArrayNode load(String mode) throws Exception {
+        if (!testMode) {
+            return mockSource.mock(mode);
+        }
+        check("ok".equals(mode));
+        String token = login();
+        Set<String> categories = pages(page -> get("dictionaries/vacancy-categories?limit=100&page=" + page, token))
+                .stream()
+                .filter(category -> !category.path("isDeleted").asBoolean())
+                .map(category -> category.get("id").asText())
+                .collect(Collectors.toSet());
+        List<JsonNode> listed = pages(page -> get("vacancies?status=PUBLISHED&limit=20&page=" + page, token));
+        return loadDetails(listed, categories, token);
     }
 
     static void check(boolean valid) {
-        if (!valid) throw new IllegalArgumentException("schema");
+        if (!valid) {
+            throw new IllegalArgumentException("schema");
+        }
     }
 
-    private JsonNode call(String path, String token) {
-        try {
-            var request = HttpRequest.newBuilder(URI.create(BASE + path)).timeout(Duration.ofSeconds(15))
-                    .header("Accept","application/json");
-            if (path.equals("auth/login")) {
-                String phone = System.getenv("SOBES_PHONE"), password = System.getenv("SOBES_PASSWORD");
-                if (phone == null || password == null) {
-                    var file = Path.of(System.getenv().getOrDefault("SOBES_CREDENTIALS_FILE","/run/secrets/sobes"));
-                    var creds = json.readTree(Files.readString(file));
-                    phone = creds.path("phone").asText(""); password = creds.path("password").asText("");
-                }
-                check(!phone.isBlank() && !password.isBlank());
-                var payload = Map.of("phone",phone,"password",password,"role","HR");
-                request.header("Content-Type","application/json").POST(HttpRequest.BodyPublishers.ofString(json.writeValueAsString(payload)));
-            } else {
-                check(!token.isBlank());
-                request.header("Authorization","Bearer " + token).GET();
+    static List<JsonNode> pages(IntFunction<JsonNode> fetch) {
+        List<JsonNode> result = new ArrayList<>();
+        Set<String> ids = new HashSet<>();
+        int totalDocs = -1;
+        int totalPages = -1;
+        for (int page = 1; page <= MAX_PAGES; page++) {
+            JsonNode data = fetch.apply(page);
+            if (page == 1) {
+                totalDocs = data.path("totalDocs").asInt(-1);
+                totalPages = data.path("totalPages").asInt(-1);
             }
-            var response = client.send(request.build(),HttpResponse.BodyHandlers.ofInputStream());
-            try (var body = response.body()) {
-                if (response.statusCode()/100 != 2) throw new IllegalStateException("http_" + response.statusCode());
-                byte[] bytes = body.readNBytes(16_777_217);
-                check(bytes.length <= 16_777_216);
+            check(data.path("docs").isArray()
+                    && data.path("page").asInt() == page
+                    && totalDocs >= 0
+                    && totalDocs == data.path("totalDocs").asInt(-1)
+                    && totalPages == data.path("totalPages").asInt(-1)
+                    && totalPages >= page
+                    && totalPages <= MAX_PAGES);
+            for (JsonNode doc : data.get("docs")) {
+                String id = doc.path("id").asText();
+                check(id.matches("[a-f0-9]{24}") && ids.add(id));
+                result.add(doc);
+            }
+            if (page == totalPages) {
+                check(result.size() == totalDocs);
+                return result;
+            }
+        }
+        throw new IllegalArgumentException("pages");
+    }
+
+    static boolean visible(JsonNode vacancy) {
+        check(vacancy.path("status").isTextual());
+        return "PUBLISHED".equals(vacancy.get("status").asText())
+                && !vacancy.path("isHidden").asBoolean()
+                && !vacancy.path("isDeleted").asBoolean();
+    }
+
+    private ArrayNode loadDetails(List<JsonNode> listed, Set<String> categories, String token) throws Exception {
+        ArrayNode jobs = json.createArrayNode();
+        Set<String> ids = new HashSet<>();
+        try (ExecutorService pool = Executors.newFixedThreadPool(DETAIL_FETCH_THREADS)) {
+            List<Future<JsonNode>> details = new ArrayList<>();
+            for (JsonNode item : listed) {
+                if (visible(item)) {
+                    details.add(pool.submit(() -> getDetail(item.get("id").asText(), token)));
+                }
+            }
+            try {
+                for (Future<JsonNode> task : details) {
+                    JsonNode vacancy = task.get();
+                    if (!visible(vacancy)) {
+                        continue;
+                    }
+                    var job = mapper.map(vacancy, categories);
+                    check(ids.add(job.get("id").asText()));
+                    jobs.add(job);
+                }
+            } finally {
+                pool.shutdownNow();
+            }
+        }
+        return jobs;
+    }
+
+    private JsonNode getDetail(String id, String token) {
+        JsonNode detail = get("vacancies/" + id, token);
+        check(id.equals(detail.path("id").asText()));
+        return detail;
+    }
+
+    private String login() {
+        HttpRequest request;
+        try {
+            String payload = json.writeValueAsString(credentials());
+            request = request("auth/login")
+                    .header("Content-Type", "application/json")
+                    .POST(HttpRequest.BodyPublishers.ofString(payload))
+                    .build();
+        } catch (IOException e) {
+            throw new IllegalStateException("unavailable");
+        }
+        return send(request).path("access_token").asText("");
+    }
+
+    private Map<String, String> credentials() throws IOException {
+        String phone = System.getenv("SOBES_PHONE");
+        String password = System.getenv("SOBES_PASSWORD");
+        if (phone == null || password == null) {
+            var file = Path.of(System.getenv().getOrDefault("SOBES_CREDENTIALS_FILE", "/run/secrets/sobes"));
+            JsonNode stored = json.readTree(Files.readString(file));
+            phone = stored.path("phone").asText("");
+            password = stored.path("password").asText("");
+        }
+        check(!phone.isBlank() && !password.isBlank());
+        return Map.of("phone", phone, "password", password, "role", "HR");
+    }
+
+    private JsonNode get(String path, String token) {
+        check(!token.isBlank());
+        return send(request(path).header("Authorization", "Bearer " + token).GET().build());
+    }
+
+    private static HttpRequest.Builder request(String path) {
+        return HttpRequest.newBuilder(URI.create(BASE_URL + path))
+                .timeout(Duration.ofSeconds(15))
+                .header("Accept", "application/json");
+    }
+
+    private JsonNode send(HttpRequest request) {
+        try {
+            HttpResponse<InputStream> response = client.send(request, HttpResponse.BodyHandlers.ofInputStream());
+            try (InputStream body = response.body()) {
+                if (response.statusCode() / 100 != 2) {
+                    throw new IllegalStateException("http_" + response.statusCode());
+                }
+                byte[] bytes = body.readNBytes(MAX_RESPONSE_BYTES + 1);
+                check(bytes.length <= MAX_RESPONSE_BYTES);
                 return json.readTree(bytes);
             }
         } catch (InterruptedException e) {
@@ -70,66 +204,5 @@ public class SobesClient {
         } catch (IOException e) {
             throw new IllegalStateException("unavailable");
         }
-    }
-
-    public static List<JsonNode> pages(IntFunction<JsonNode> fetch) {
-        List<JsonNode> result = new ArrayList<>();
-        Set<String> ids = new HashSet<>();
-        int count = -1, last = -1;
-        for (int page=1; page<=100; page++) {
-            var data = fetch.apply(page);
-            if (page==1) {
-                count = data.path("totalDocs").asInt(-1);
-                last = data.path("totalPages").asInt(-1);
-            }
-            check(data.path("docs").isArray() && data.path("page").asInt()==page
-                    && count>=0 && count==data.path("totalDocs").asInt(-1)
-                    && last==data.path("totalPages").asInt(-1) && last>=page && last<=100);
-            for (JsonNode v : data.get("docs")) {
-                check(v.path("id").asText().matches("[a-f0-9]{24}") && ids.add(v.path("id").asText()));
-                result.add(v);
-            }
-            if (page==last) {
-                check(result.size()==count);
-                return result;
-            }
-        }
-        throw new IllegalArgumentException("pages");
-    }
-
-    public static boolean visible(JsonNode v) {
-        check(v.path("status").isTextual());
-        return "PUBLISHED".equals(v.get("status").asText()) && !v.path("isHidden").asBoolean() && !v.path("isDeleted").asBoolean();
-    }
-
-    public ArrayNode load(String mode) throws Exception {
-        if (!test) return mockSource.mock(mode);
-        check("ok".equals(mode));
-        String token = call("auth/login","").path("access_token").asText("");
-        Set<String> dictionary = new HashSet<>();
-        pages(p -> call("dictionaries/vacancy-categories?limit=100&page="+p,token))
-                .stream().filter(v -> !v.path("isDeleted").asBoolean()).forEach(v -> dictionary.add(v.get("id").asText()));
-        var list = pages(p -> call("vacancies?status=PUBLISHED&limit=20&page="+p,token));
-        ArrayNode data = json.createArrayNode();
-        Set<String> ids = new HashSet<>();
-        try (var pool = Executors.newFixedThreadPool(3)) {
-            List<Future<JsonNode>> details = new ArrayList<>();
-            for (var item : list) if (visible(item)) details.add(pool.submit(() -> {
-                String id = item.get("id").asText();
-                var detail = call("vacancies/"+id,token);
-                check(id.equals(detail.path("id").asText()));
-                return detail;
-            }));
-            try {
-                for (var task : details) {
-                    var v = task.get();
-                    if (!visible(v)) continue;
-                    var job = mapper.map(v,dictionary);
-                    check(ids.add(job.get("id").asText()));
-                    data.add(job);
-                }
-            } finally { pool.shutdownNow(); }
-        }
-        return data;
     }
 }
