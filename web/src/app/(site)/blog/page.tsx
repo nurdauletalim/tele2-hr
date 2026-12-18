@@ -1,4 +1,11 @@
-import {publicPage,pageMeta} from '@/content/publicSite'
-export const dynamic='force-dynamic'
-export async function generateMetadata(){return pageMeta('blog')}
-export default async function Page(){return publicPage('blog')}
+import {pageMeta, publicPage} from '@/content/publicSite'
+
+export const dynamic = 'force-dynamic'
+
+export async function generateMetadata() {
+    return pageMeta('blog')
+}
+
+export default async function Page() {
+    return publicPage('blog')
+}
