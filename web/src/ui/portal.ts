@@ -283,6 +283,11 @@ function outside(e:MouseEvent){
  return e.target===modal&&(e.clientX<r.left||e.clientX>=r.right||e.clientY<r.top||e.clientY>=r.bottom)
 }
 modal.addEventListener('pointerdown',e=>{outsideStart=outside(e)},{signal})
+// Vertical covers uploaded in the CMS are posters: show them whole instead of cropping to a wide frame
+const markPoster=(img:EventTarget|null)=>{
+ if(img instanceof HTMLImageElement&&img.classList.contains('storyPhoto')&&!img.closest('.byline')&&img.naturalHeight>img.naturalWidth)img.classList.add('storyPoster')
+}
+document.addEventListener('load',e=>markPoster(e.target),{capture:true,signal})
 modal.addEventListener('click',e=>{
  if(outsideStart&&outside(e)&&(modal.querySelector('.cv-form')||modal.querySelector('form[data-form="subscribe"]')))modal.close()
  outsideStart=false
