@@ -16,8 +16,8 @@ const ROLE_NAMES = {'super-admin': 'Super Admin', recruiter: 'Recruiter', editor
 const STAGE_NAMES = {new: 'Новый', short: 'Шорт-лист', interview: 'Интервью', hold: 'В резерве'}
 const FINDING_LABELS = {example: 'Есть пример', missing: 'Нет упоминания', clarify: 'Уточнить'}
 const VACANCY_STATUSES = {active: 'Активна', closed: 'Закрыта'}
-const WORK_FORMATS = {office: 'Офис', hybrid: 'Гибрид', remote: 'Удалённо'}
-const EMPLOYMENT_TYPES = {full: 'Полная', part: 'Частичная'}
+const WORK_FORMAT_LABELS = {office: 'Офис', hybrid: 'Гибрид', remote: 'Удалённо'}
+const EMPLOYMENT_LABELS = {full: 'Полная', part: 'Частичная'}
 const DIRECTIONS = ['IT и Data', 'Сеть и технологии', 'Бэк-офис', 'Клиентский сервис']
 const CANDIDATE_ORDERS = {newest: 'Сначала новые', oldest: 'Сначала старые'}
 const REVIEW_ORDERS = {best: 'Сначала больше совпадений', least: 'Сначала меньше совпадений'}
@@ -534,7 +534,7 @@ export function mountTeam(roles: string[], icons: any, demo?: any) {
     function renderVacancyRow(vacancy: any) {
         const responses = responsesTo(vacancy.id).length
         const source = vacancy.manual ? 'Вручную' : 'Sobes.kz'
-        const details = [vacancy.city, WORK_FORMATS[vacancy.format], source].filter(Boolean).join(' · ')
+        const details = [vacancy.city, WORK_FORMAT_LABELS[vacancy.format], source].filter(Boolean).join(' · ')
         return actionButton('job:' + escapeHtml(vacancy.id),
             `<span class="vac-title"><b>${escapeHtml(vacancy.title)}</b><small>${escapeHtml(details)}</small></span>` +
             `<span class="vac-owner">${escapeHtml(ownerOf(vacancy.id)?.email || 'Не назначен')}</span>` +
@@ -651,7 +651,10 @@ export function mountTeam(roles: string[], icons: any, demo?: any) {
         const fields = source +
             input('title', 'Название вакансии', 180, true) +
             pair(input('city', 'Город', 100, true), select('dir', 'Направление', DIRECTIONS)) +
-            pair(select('type', 'Занятость', EMPLOYMENT_TYPES), select('format', 'Формат работы', WORK_FORMATS)) +
+            pair(
+                select('type', 'Занятость', EMPLOYMENT_LABELS),
+                select('format', 'Формат работы', WORK_FORMAT_LABELS),
+            ) +
             pair(input('exp', 'Опыт работы', 100), status) +
             textarea('body', 'Задачи', true) +
             input('skills', 'Навыки через запятую', 600) +
