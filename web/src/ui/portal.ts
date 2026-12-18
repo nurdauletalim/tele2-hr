@@ -96,7 +96,7 @@ function header(){
  return '<header><div class="wrap line">'+logo+'<nav>'+links+'</nav><div class="grow"></div><button data-do="lang" class="lang">'+I('Globe',18)+lang+I('ChevronDown',15)+'</button>'+theme.button(lang)+'<a class="account" aria-label="'+notifyLabel()+'" href="#subscribe">'+bell+'<span>'+notifyLabel()+'</span></a><button data-do="menu" class="burger" aria-label="Меню">'+I('Menu',25)+'</button></div></header>'
 }
 function footer(){return '<footer><div class="wrap line">'+logo+'<a href="https://www.instagram.com/tele2space/" target="_blank" rel="noopener">@tele2space</a><a href="https://www.instagram.com/altel.digital/" target="_blank" rel="noopener">@altel.digital</a><a href="https://tele2.kz/" target="_blank" rel="noopener">Tele2 Kazakhstan</a></div></footer>'}
-const aiBtn=()=>btn(t('Подобрать с AI','AI арқылы табу','Match with AI'),'match','ai','Sparkles')
+const aiBtn=()=>btn(t('Умный подбор','Ақылды іріктеу','Smart match'),'match','ai','Sparkles')
 function home(){
  
  return `<div class="hero"><div class="wrap heroInner">
@@ -124,16 +124,21 @@ function jobs(){
  return section(nav().jobs,warning()+`<div id="filters"><label class="search">${I('Search')}<input placeholder="${t('Название или навык','Атауы немесе дағды','Job title or skill')}" name="q" value="${h(filter.q)}"></label>
  ${select('dir',dirs(),filter.dir,t('Направление','Бағыт','Team'))}${select('city',uniq('city'),filter.city,t('Город','Қала','City'))}${aiBtn()}
  ${select('exp',uniq('exp'),filter.exp,t('Опыт работы','Жұмыс тәжірибесі','Experience'))}${select('type',available('type',employment()),filter.type,t('Занятость','Жұмыспен қамту','Employment'))}${a.some(j=>j.format)?select('format',available('format',formats()),filter.format,t('Формат работы','Жұмыс форматы','Workplace')):''}${select('cat',types,filter.cat,t('Категория','Санат','Category'))}</div>
- <div id="alertbar"></div><div id="results"></div>`)
+ <div id="results"></div>`)
 }
 function results(){
- const count=Object.values(filter).filter(v=>v.trim()).length
- $('#alertbar').innerHTML='<div class="alertbar"><div>'+bell+'<b>'+t('Новые вакансии на почту','Жаңа бос орындар поштаңа','Job alerts by email')+'</b></div>'+btn(count?t('Подписаться на поиск','Іздеуге жазылу','Follow search'):notifyLabel(),'subscribe','dark')+'</div>'
-
  const a=openJobs().filter(j=>['dir','city','exp','type','format','cat'].every(k=>!filter[k]||j[k==='cat'?'dir':k]==filter[k])&&filter.q.toLowerCase().trim().split(/\s+/).every(q=>[j.title,j.body,j.skills,j.city].join(' ').toLowerCase().includes(q)))
  a.sort((a,b)=>sortBy==='name'?a.title.localeCompare(b.title,'ru'):(b.date||'').localeCompare(a.date||''))
  const pages=Math.ceil(a.length/6);pageNo=Math.max(1,Math.min(pages,pageNo))
- $('#results').innerHTML=siteLinks((filter.dir!==''?'<p class="summary">'+h(copy.dirs[filter.dir])+'</p>':'')+'<div class="line spread"><b>'+qty(a.length)+'</b><div class="line">'+select('sort',{date:t('Сначала новые','Алдымен жаңалары','Newest first'),name:t('По названию','Атауы бойынша','By title')},sortBy)+btn(t('Сбросить','Тазарту','Reset'),'reset','plain')+'</div></div>'+(a.slice((pageNo-1)*6,pageNo*6).map(jobRow).join('')||empty(t('Вакансий не нашлось. Измени фильтры или попробуй другой запрос.','Бос орындар табылмады. Сүзгілерді өзгерт.','No jobs found. Try different filters.')))+(pages>1?'<div class="line pager">'+Array.from({length:pages},(_,i)=>btn(i+1,'num:'+(i+1),pageNo===i+1?'dark':'soft')).join('')+'</div>':''))
+ const controls=`<div class="line spread">
+  <b>${qty(a.length)}</b>
+  <div class="line result-actions">
+   ${select('sort',{date:t('Сначала новые','Алдымен жаңалары','Newest first'),name:t('По названию','Атауы бойынша','By title')},sortBy)}
+   ${btn(t('Сбросить','Тазарту','Reset'),'reset','plain')}
+   ${btn(bell+notifyLabel(),'subscribe','subscribe-action')}
+  </div>
+ </div>`
+ $('#results').innerHTML=siteLinks((filter.dir!==''?'<p class="summary">'+h(copy.dirs[filter.dir])+'</p>':'')+controls+(a.slice((pageNo-1)*6,pageNo*6).map(jobRow).join('')||empty(t('Вакансий не нашлось. Измени фильтры или попробуй другой запрос.','Бос орындар табылмады. Сүзгілерді өзгерт.','No jobs found. Try different filters.')))+(pages>1?'<div class="line pager">'+Array.from({length:pages},(_,i)=>btn(i+1,'num:'+(i+1),pageNo===i+1?'dark':'soft')).join('')+'</div>':''))
 }
 function detail(j:Job){
  const apply=btn(t('Откликнуться','Өтінім беру','Apply'),'apply:'+j.id,'dark','Mail')
@@ -172,7 +177,7 @@ function article(p){
 }
 const date=n=>new Date(n).toLocaleDateString('ru-RU')
 function heroHTML(p){
- const words=(lang==='RU'?p.title:t('','Өзгер, өзің болып қал','Keep growing, stay you')).split(' ')
+ const words=(lang==='RU'?p.title:t('','Өзгер, өзің болып қал','Keep growing, stay yourself')).split(' ')
  const last=words.splice(lang==='EN'?-2:-1).join(' '),first=words.shift()
  const photo=mediaURL(p.hero)
  const picture=photo
@@ -202,12 +207,12 @@ function heroHTML(p){
  <p>${h(t(p.subtitle,'Цифрлық сервистер жаса, байланысты дамыт және Tele2 Қазақстанда өз бағытыңды тап.','Build digital products, connect people and find your path at Tele2 Kazakhstan.'))}</p>
  <div class="line">${link(h(t(p.cta,'Бос орындар','Explore jobs'))+' <small>'+openJobs().length+'</small>','jobs','dark')}${aiBtn()}</div></div>`
 }
-function warning(){if(!D.sync.last)return '<div class="notice">'+t('Каталог временно недоступен. Обнови страницу позже.','Каталог уақытша қолжетімсіз.','Catalogue temporarily unavailable.')+'</div>';return D.sync.error?'<div class="notice">'+t('Не удалось обновить вакансии. Показываем последнюю сохранённую выгрузку.','Бос орындар жаңартылмады. Соңғы сақталған тізімді көрсетеміз.','Could not refresh vacancies. Showing the last saved list.')+'</div>':''}
+function warning(){return D.sync.last?'': '<div class="notice">'+t('Каталог временно недоступен. Обнови страницу позже.','Каталог уақытша қолжетімсіз.','Catalogue temporarily unavailable.')+'</div>'}
 const formats=()=>({hybrid:t('Гибрид','Аралас','Hybrid'),remote:t('Удалённо','Қашықтан','Remote'),office:t('Офис','Кеңсе','Office')})
 const employment=()=>({full:t('Полная','Толық','Full-time'),part:t('Частичная','Ішінара','Part-time'),project:t('Проектная','Жобалық','Project'),probation:t('Стажировка','Тағылымдама','Internship')})
 const jobMeta=j=>[j.salary,j.exp,employment()[j.type],formats()[j.format],j.date&&date(j.date)].filter(Boolean).map(v=>'<span>· '+h(v)+'</span>').join('')
 
-const cover=p=>p.cover?'<img class="storyPhoto" src="'+h(mediaURL(p.cover))+'" alt="'+h(p.author)+'">':'<div class="cover"><b>'+h(p.category)+'</b><img alt="" src="'+asset('0.webp')+'"></div>'
+const cover=p=>p.cover?'<img class="storyPhoto'+(p.cover.endsWith('/story-data-office.webp')||p.cover===demo?.assets['/story-data-office.webp']?' storyPoster':'')+'" src="'+h(mediaURL(p.cover))+'" alt="'+h(p.author)+'">':'<div class="cover"><b>'+h(p.category)+'</b><img alt="" src="'+asset('0.webp')+'"></div>'
 function authorPage(){
  const a=D.authors.find(a=>a.id===id)
  if(!a)return section('404',link(nav().blog,'blog'))
@@ -270,7 +275,7 @@ function showFile(input:HTMLInputElement){
  area.querySelector('[data-filesize]')!.textContent=attached?t('Файл прикреплён','Файл тіркелді','File attached')+' · '+Math.ceil(file!.size/1024)+' '+t('КБ · Заменить','КБ · Ауыстыру','KB · Replace'):t('PDF или DOCX, до 5 МБ','PDF немесе DOCX, 5 МБ дейін','PDF or DOCX, up to 5 MB')
  area.querySelector('button')!.hidden=!attached
  $('.err').textContent=invalid?resumeError():''
- if(input.form)updateApply(input.form)
+ if(input.form)updateSubmit(input.form)
 }
 let outsideStart=false
 function outside(e:MouseEvent){
@@ -279,24 +284,25 @@ function outside(e:MouseEvent){
 }
 modal.addEventListener('pointerdown',e=>{outsideStart=outside(e)},{signal})
 modal.addEventListener('click',e=>{
- if(outsideStart&&outside(e)&&modal.querySelector('.cv-form'))modal.close()
+ if(outsideStart&&outside(e)&&(modal.querySelector('.cv-form')||modal.querySelector('form[data-form="subscribe"]')))modal.close()
  outsideStart=false
 },{signal})
 function validPhone(value:string){
  return value.length<=24&&/^\+?[0-9() .-]+$/.test(value)&&/^\d{7,15}$/.test(value.replace(/\D/g,''))
 }
-function updateApply(form:HTMLFormElement){
+const validEmail=(value:string)=>/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(value)
+function updateSubmit(form:HTMLFormElement){
  const field=(key:string)=>form.querySelector<HTMLInputElement>('input[name='+key+']')!
  const email=field('email')
- const ready=field('fullName').value.trim()&&email.validity.valid&&/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.value.trim())
-  &&validPhone(field('phone').value.trim())&&field('consent').checked&&validResume(field('resume').files?.[0]!)
+ const ready=email.validity.valid&&validEmail(email.value.trim())&&field('consent').checked
+  &&(form.dataset.form==='subscribe'||(field('fullName').value.trim()&&validPhone(field('phone').value.trim())&&validResume(field('resume').files?.[0]!)))
  form.querySelector<HTMLButtonElement>('button[type=submit]')!.disabled=!ready||form.dataset.sending==='yes'
 }
 for(const event of ['input','change'])modal.addEventListener(event,e=>{
  const input=e.target as HTMLInputElement
- if(input.form?.dataset.form!=='apply')return
+ if(!input.form?.dataset.form)return
  if(input.name==='resume'&&event==='change')showFile(input)
- else updateApply(input.form)
+ else updateSubmit(input.form)
 },{signal})
 async function sendCV(params:FormData,job:string,email:string){
  const fullName=String(params.get('fullName')||'').trim()
@@ -326,7 +332,7 @@ function emailForm(){
  const title=t('Вакансии на почту','Поштаға бос орындар','Email alerts')
  const radio=(val,label,desc,checked)=>'<label class="option"><input type="radio" name="scope" value="'+val+'" '+(checked?'checked':'')+'><span>'+h(label)+'<small>'+h(desc)+'</small></span></label>'
  const choice=  (summary?radio('search',t('По моему поиску','Менің іздеуім бойынша','Current search'),summary,true):'')+radio('all',t('Все новые вакансии','Барлық жаңа бос орындар','All new jobs'),t('Все города и направления','Барлық қалалар мен бағыттар','All cities and teams'),!summary)+(!summary?'<a href="#jobs" class="under">'+t('Выбрать фильтры в каталоге','Сүзгілерді таңдау','Choose filters')+'</a>':'')
- pop('<h2>'+title+'</h2><form data-form="subscribe">'+choice+'<label>Email<input name="email" type="email" maxlength="180" placeholder="demo@example.org" required autocomplete="off"></label><small>'+sampleOnly()+'</small><label class="check"><input type="checkbox" required name="consent">'+t('Согласен на обработку email и рассылку вакансий. Отписаться можно в любом письме.','Email өңдеуге және хабарламалар алуға келісемін. Әр хатта жазылымнан бас тартуға болады.','I consent to email processing and job alerts. Unsubscribe in any message.')+'</label><button class="btn dark" type="submit">'+notifyLabel()+'</button></form>')
+ pop('<h2>'+title+'</h2><form data-form="subscribe">'+choice+'<label>Email<input name="email" type="email" pattern=".+@.+[.].+" maxlength="180" placeholder="demo@example.org" required autocomplete="off"></label><small>'+sampleOnly()+'</small><label class="check"><input type="checkbox" required name="consent">'+t('Согласен на обработку email и рассылку вакансий. Отписаться можно в любом письме.','Email өңдеуге және хабарламалар алуға келісемін. Әр хатта жазылымнан бас тартуға болады.','I consent to email processing and job alerts. Unsubscribe in any message.')+'</label><button class="btn dark" type="submit" disabled>'+notifyLabel()+'</button></form>')
 }
 function success(title:string,body:string){
  pop('<div class="success">'+I('CircleCheck',42)+'</div><h2>'+h(title)+'</h2><p>'+h(body)+'</p>'+link(allJobs(),'jobs','dark'))
@@ -389,7 +395,7 @@ document.addEventListener('click',async ev=>{
     await request(page,{token:id})
     success(page==='confirm'?t('Подписка активна','Жазылым белсенді','Subscribed'):t('Подписка отменена','Жазылым тоқтатылды','Unsubscribed'),'Tele2 Space')
     history.replaceState(null,'',location.pathname);page='home';render();break
-   case 'menu':pop('<div class="stack">'+Object.entries(nav()).map(([k,v])=>link(v,k,'soft')).join('')+btn(notifyLabel(),'subscribe')+'</div>');break
+   case 'menu':pop('<div class="stack">'+Object.entries(nav()).map(([k,v])=>link(v,k,'soft')).join('')+'</div>');break
    case 'lang':pop('<h3>Тіл · Язык · Language</h3><div class="line">'+['KK','RU','EN'].map((l,i)=>btn(['Қазақша','Русский','English'][i],'set:'+l,l===lang?'blue':'soft')).join('')+'</div>');break
    case 'set':lang=k;store('lang',lang);modal.close();render();track('lang_change');break
    case 'num':pageNo=+k;results();$('#filters').scrollIntoView();break
@@ -428,7 +434,7 @@ modal.addEventListener('submit',async ev=>{
  f.dataset.sending='yes'
  submit.disabled=true
  try{
-  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)||!consent)throw Error('invalid')
+  if(!validEmail(email)||!consent)throw Error('invalid')
   if(op==='apply')await sendCV(params,job!,email)
   else if(demo){
    if(email==='error@example.org')throw Error('unavailable')
@@ -445,8 +451,7 @@ modal.addEventListener('submit',async ev=>{
   error(Error(messages[e.message]||t('Не удалось подтвердить отправку. Проверь соединение и повтори попытку.','Жіберу расталмады. Қайталап көр.','Could not confirm submission. Try again.')))
  }finally{
   delete f.dataset.sending
-  if(op==='apply')updateApply(f)
-  else submit.disabled=false
+  updateSubmit(f)
  }
 },{signal})
 if(cleanPaths&&demo)window.addEventListener('popstate',route,{signal})
@@ -464,8 +469,8 @@ async function updateCatalog(){
 if(!demo||paired){
  const refresh=async()=>{
   if(document.hidden||signal.aborted||(!demo&&(page!=='job'&&page!=='jobs'&&page!=='home'||page==='jobs'&&document.activeElement?.matches('input,select'))))return
-  const old=JSON.stringify([D.jobs,D.sync.error])
-  try{await updateCatalog();if(!signal.aborted&&old!==JSON.stringify([D.jobs,D.sync.error])){
+  const old=JSON.stringify([D.jobs,!!D.sync.last])
+  try{await updateCatalog();if(!signal.aborted&&old!==JSON.stringify([D.jobs,!!D.sync.last])){
    if(modal.open)modal.addEventListener('close',render,{signal,once:true})
    else render()
   }}catch{}

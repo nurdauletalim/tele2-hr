@@ -62,7 +62,6 @@ export async function publicPage(section:string,key=''){
    <main className="wrap inner narrow">
     <nav><a href="/">Tele2 Space</a> · <a href="/vacancies">Вакансии</a> · <a href="/about">О компании</a> · <a href="/blog">Блог</a></nav>
     {job&&!data.catalog?.last&&<p role="status">Каталог временно недоступен. Попробуй обновить страницу.</p>}
-    {job&&data.catalog?.last&&data.catalog.error&&<p role="status">Показываем последнюю сохранённую выгрузку.</p>}
     {e?<article><h1>{e.title}</h1>
      {job?<><p>{[e.city,e.exp,e.salary].filter(Boolean).join(' · ')}</p>
        {e.body&&<><h2>Описание вакансии</h2><p>{e.body}</p></>}
